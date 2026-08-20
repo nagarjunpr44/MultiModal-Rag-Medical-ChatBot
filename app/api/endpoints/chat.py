@@ -17,9 +17,9 @@ async def chat_endpoint(request: ChatRequest):
         # The rag_service handles the vector db query and the LLM generation.
         # This is asynchronous I/O if we were using a cloud DB, but even with local Chroma,
         # FastAPI handles the routing efficiently.
-        answer = rag_service.get_answer(question=request.query)
-        
-        return ChatResponse(response=answer)
+        answer, citations = rag_service.get_answer(question=request.query)
+
+        return ChatResponse(response=answer, citations=citations)
     except Exception as e:
         # Centralized error handling
         raise HTTPException(status_code=500, detail=str(e))

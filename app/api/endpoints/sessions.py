@@ -1,12 +1,14 @@
+import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from typing import List
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from datetime import datetime
 
 from app.data.database import get_db
 from app.models.db_models import ChatSession, ChatMessage
+from app.models.chat import Citation
 
 router = APIRouter()
 
@@ -16,6 +18,18 @@ class MessageResponse(BaseModel):
     role: str
     content: str
     created_at: datetime
+    citations: List[Citation] = []
+
+    @field_validator("citations", mode="before")
+    @classmethod
+    def parse_citations(cls, v):
+        # Stored as a JSON string on the model; empty/NULL means no citations.
+        if not v:
+            return []
+        if isinstance(v, str):
+            return json.loads(v)
+        return v
+
     class Config:
         from_attributes = True
 

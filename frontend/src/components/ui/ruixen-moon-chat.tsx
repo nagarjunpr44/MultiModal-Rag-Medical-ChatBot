@@ -21,12 +21,20 @@ import {
 } from "lucide-react";
 
 
+interface Citation {
+  source: string;
+  page: number;
+}
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
+  citations?: Citation[];
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+// Source PDFs are served from the API's root (StaticFiles mount), not under /api
+const DOCS_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, '');
 
 export default function RuixenMoonChat() {
   const [message, setMessage] = useState("");
@@ -190,6 +198,16 @@ export default function RuixenMoonChat() {
                       return newMessages;
                     });
                   }
+                } else if (parsed.citations) {
+                  setMessages((prev) => {
+                    const newMessages = [...prev];
+                    const lastIndex = newMessages.length - 1;
+                    newMessages[lastIndex] = {
+                      ...newMessages[lastIndex],
+                      citations: parsed.citations,
+                    };
+                    return newMessages;
+                  });
                 }
               } catch (e) {
                 console.error('Error parsing stream data', e, data);
@@ -399,6 +417,23 @@ export default function RuixenMoonChat() {
                       )}>
                         <ReactMarkdown>{msg.content}</ReactMarkdown>
                       </div>
+                      {msg.role === 'assistant' && msg.citations && msg.citations.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-clinical-rule dark:border-white/10 flex flex-wrap items-center gap-2">
+                          <span className="text-[10px] uppercase font-bold tracking-widest text-clinical-ink/40 dark:text-zinc-600">Sources</span>
+                          {msg.citations.map((c, cIdx) => (
+                            <a
+                              key={cIdx}
+                              href={`${DOCS_BASE_URL}/documents/${encodeURIComponent(c.source)}#page=${c.page}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] px-2 py-0.5 rounded-full bg-clinical-scrub/10 text-clinical-scrub hover:bg-clinical-scrub/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:hover:bg-emerald-400/20 transition-colors"
+                              title={`Open ${c.source} at page ${c.page}`}
+                            >
+                              {c.source} · p.{c.page}
+                            </a>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

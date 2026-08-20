@@ -39,7 +39,29 @@ class RAGService:
             except Exception as e:
                 print(f"Failed to load BM25 corpus: {e}")
 
-    def get_answer(self, question: str, n_results: int = 3) -> str:
+    def _build_citations(self, metas: List[dict]) -> List[dict]:
+        """Turn surviving-chunk metadata into deduped, human-readable page citations.
+
+        BM25 hits carry no metadata (corpus.json stores bare strings), so they're
+        skipped rather than cited. PyMuPDF pages are 0-indexed, so +1 for display.
+        """
+        seen = set()
+        citations = []
+        for meta in metas:
+            if not meta:
+                continue
+            source, page = meta.get("source"), meta.get("page")
+            if source is None or page is None:
+                continue
+            name = os.path.basename(source)
+            key = (name, page)
+            if key in seen:
+                continue
+            seen.add(key)
+            citations.append({"source": name, "page": page + 1})
+        return citations
+
+    def _retrieve_and_rerank(self, question: str, n_results: int):
         # Retrieve a larger pool of candidates for the first stage
         initial_k = max(15, n_results * 5)
         results = self.collection.query(
@@ -47,45 +69,56 @@ class RAGService:
             n_results=initial_k,
             include=['documents', 'uris', 'metadatas']
         )
-        
-        candidate_texts = []
+
+        candidates = []  # (text, metadata) pairs, metadata may be None for BM25 hits
         image_paths = []
-        
+
         # Chroma returns lists of lists
         doc_list = results.get("documents", [[]])[0]
         uri_list = results.get("uris", [[]])[0]
-        
-        for doc, uri in zip(doc_list, uri_list):
+        meta_list = results.get("metadatas", [[]])[0]
+
+        for doc, uri, meta in zip(doc_list, uri_list, meta_list):
             if doc is not None:
-                candidate_texts.append(doc)
+                candidates.append((doc, meta))
             if uri is not None and uri not in image_paths:
                 image_paths.append(uri)
-                
+
         # Sparse Retrieval (BM25)
         if self.bm25_retriever:
             self.bm25_retriever.k = initial_k
             bm25_docs = self.bm25_retriever.invoke(question)
+            existing_texts = {text for text, _ in candidates}
             for d in bm25_docs:
-                if d.page_content not in candidate_texts:
-                    candidate_texts.append(d.page_content)
-                
+                if d.page_content not in existing_texts:
+                    candidates.append((d.page_content, None))
+                    existing_texts.add(d.page_content)
+
         # Stage 2: Re-rank the retrieved text candidates
-        if candidate_texts:
+        if candidates:
             # Pair query with each text chunk for the Cross-Encoder
-            cross_inp = [[question, text] for text in candidate_texts]
+            cross_inp = [[question, text] for text, _ in candidates]
             scores = self.reranker.predict(cross_inp)
-            
+
             # Sort by predicted relevance score (descending)
-            scored_texts = sorted(zip(scores, candidate_texts), key=lambda x: x[0], reverse=True)
-            
+            scored = sorted(zip(scores, candidates), key=lambda x: x[0], reverse=True)
+
             # Select the top n_results
-            texts = [text for score, text in scored_texts[:n_results]]
+            top = scored[:n_results]
+            texts = [text for _, (text, _) in top]
+            citations = self._build_citations(meta for _, (_, meta) in top)
         else:
             texts = []
-            
+            citations = []
+
         # Select top N images to avoid context overflow
         image_paths = image_paths[:n_results]
-                
+
+        return texts, citations, image_paths
+
+    def get_answer(self, question: str, n_results: int = 3):
+        texts, citations, image_paths = self._retrieve_and_rerank(question, n_results)
+
         context_text = "\n\n---\n\n".join(texts) if texts else "No relevant medical text documents found."
         
         system_content = f"""You are an empathetic, highly capable clinical AI assistant designed to support medical professionals and patients.
@@ -127,66 +160,22 @@ class RAGService:
         
         # Generate Answer
         response = self.llm.invoke(messages)
-        return response.content
+        return response.content, citations
 
     def get_answer_stream(self, question: str, n_results: int = 3, session_id: str = None, db = None):
         # Get past messages if session exists
         past_msgs = []
         if session_id and db:
             past_msgs = db.query(ChatMessage).filter(ChatMessage.session_id == session_id).order_by(ChatMessage.created_at).all()
-            
+
         # Save current user message to DB
         if session_id and db:
             user_msg = ChatMessage(session_id=session_id, role="user", content=question)
             db.add(user_msg)
             db.commit()
 
-        # Retrieve a larger pool of candidates for the first stage
-        initial_k = max(15, n_results * 5)
-        results = self.collection.query(
-            query_texts=[question],
-            n_results=initial_k,
-            include=['documents', 'uris', 'metadatas']
-        )
-        
-        candidate_texts = []
-        image_paths = []
-        
-        # Chroma returns lists of lists
-        doc_list = results.get("documents", [[]])[0]
-        uri_list = results.get("uris", [[]])[0]
-        
-        for doc, uri in zip(doc_list, uri_list):
-            if doc is not None:
-                candidate_texts.append(doc)
-            if uri is not None and uri not in image_paths:
-                image_paths.append(uri)
-                
-        # Sparse Retrieval (BM25)
-        if self.bm25_retriever:
-            self.bm25_retriever.k = initial_k
-            bm25_docs = self.bm25_retriever.invoke(question)
-            for d in bm25_docs:
-                if d.page_content not in candidate_texts:
-                    candidate_texts.append(d.page_content)
-                
-        # Stage 2: Re-rank the retrieved text candidates
-        if candidate_texts:
-            # Pair query with each text chunk for the Cross-Encoder
-            cross_inp = [[question, text] for text in candidate_texts]
-            scores = self.reranker.predict(cross_inp)
-            
-            # Sort by predicted relevance score (descending)
-            scored_texts = sorted(zip(scores, candidate_texts), key=lambda x: x[0], reverse=True)
-            
-            # Select the top n_results
-            texts = [text for score, text in scored_texts[:n_results]]
-        else:
-            texts = []
-            
-        # Select top N images to avoid context overflow
-        image_paths = image_paths[:n_results]
-                
+        texts, citations, image_paths = self._retrieve_and_rerank(question, n_results)
+
         context_text = "\n\n---\n\n".join(texts) if texts else "No relevant medical text documents found."
         
         system_content = f"""You are an empathetic, highly capable clinical AI assistant designed to support medical professionals and patients.
@@ -241,10 +230,13 @@ class RAGService:
             if chunk.content:
                 full_response += chunk.content
                 yield f"data: {json.dumps({'content': chunk.content})}\n\n"
-                
+
+        # Final event: citations, sent once after the text completes (see chat contract)
+        yield f"data: {json.dumps({'citations': citations})}\n\n"
+
         # Save assistant message to DB
         if session_id and db:
-            ai_msg = ChatMessage(session_id=session_id, role="assistant", content=full_response)
+            ai_msg = ChatMessage(session_id=session_id, role="assistant", content=full_response, citations=json.dumps(citations))
             db.add(ai_msg)
             db.commit()
 

@@ -1,5 +1,7 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 import uvicorn
 
@@ -27,6 +29,11 @@ app.add_middleware(
 app.include_router(chat.router, prefix="/api")
 app.include_router(upload.router, prefix="/api")
 app.include_router(sessions.router, prefix="/api")
+
+# Serve source PDFs so citations can deep-link to a specific page (#page=N)
+RAW_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "raw")
+os.makedirs(RAW_DIR, exist_ok=True)
+app.mount("/documents", StaticFiles(directory=RAW_DIR), name="documents")
 
 @app.get("/health")
 async def health_check():
