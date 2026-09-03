@@ -1,4 +1,4 @@
-# ⚕️ Multi-Modal Medical RAG Chatbot
+# ⚕️ Medibot
 
 ![Architecture](https://img.shields.io/badge/Architecture-Microservices-blue)
 ![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)

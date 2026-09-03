@@ -17,10 +17,14 @@ def encode_image(image_path: str) -> str:
 class RAGService:
     def __init__(self):
         # Initialize Groq Vision LLM
+        # meta-llama/llama-4-scout-17b-16e-instruct was retired from Groq; qwen3.6-27b is
+        # the current vision-capable model, but defaults to emitting chain-of-thought
+        # ("reasoning") tokens instead of a direct answer, so it's turned off here.
         self.llm = ChatGroq(
-            temperature=0, 
-            groq_api_key=settings.GROQ_API_KEY, 
-            model_name="meta-llama/llama-4-scout-17b-16e-instruct"
+            temperature=0,
+            groq_api_key=settings.GROQ_API_KEY,
+            model_name="qwen/qwen3.6-27b",
+            reasoning_effort="none",
         )
         self.collection = vector_db.get_collection()
         
@@ -106,7 +110,11 @@ class RAGService:
             # Select the top n_results
             top = scored[:n_results]
             texts = [text for _, (text, _) in top]
-            citations = self._build_citations(meta for _, (_, meta) in top)
+            # ponytail: cross-encoder/ms-marco-MiniLM scores are raw logits where
+            # ~0 is the empirical relevant/irrelevant boundary. Without this, the
+            # "closest available" chunks get cited even for off-topic questions
+            # (e.g. "who won the 2022 world cup") that the LLM correctly refuses.
+            citations = self._build_citations(meta for score, (_, meta) in top if score > 0)
         else:
             texts = []
             citations = []
@@ -116,31 +124,33 @@ class RAGService:
 
         return texts, citations, image_paths
 
+    def _build_system_prompt(self, context_text: str) -> str:
+        return f"""You are an empathetic, highly capable clinical AI assistant designed to support medical professionals and patients.
+
+        Instructions:
+        1. You only handle medical, clinical, and health-related questions grounded in the provided Context Text and Context Images. You are not a general-purpose assistant.
+        2. If the question is not medical in nature (e.g. sports, news, trivia, coding, entertainment), OR it is medical but the Context Text/Images contain nothing relevant to it, do NOT answer it and do NOT use outside/general knowledge to guess. Instead, briefly say you don't have that information in your knowledge base and recommend the user consult a qualified medical professional, then still close with the disclaimer below.
+        3. For medical questions the context does cover, you may use your general medical knowledge to clarify, explain, or elaborate on the context to make the answer more helpful, but you must not contradict the provided context.
+        4. Do NOT start your answers with phrases like "According to the provided context" or "Based on the text". Answer directly, confidently, and professionally, as a caring doctor would.
+        5. Maintain a warm, empathetic, yet highly professional clinical tone.
+        6. You MUST include a medical disclaimer at the absolute end of your response. It MUST be separated from the rest of your response by exactly one blank line, a markdown horizontal rule (---), and another blank line.
+
+        Example formatting for the disclaimer:
+        [Your clinical response here]
+
+        ---
+
+        *Disclaimer: I am an AI assistant. This information is for educational and clinical support purposes only and does not constitute professional medical advice, diagnosis, or treatment.*
+
+        Context Text:
+        {context_text}"""
+
     def get_answer(self, question: str, n_results: int = 3):
         texts, citations, image_paths = self._retrieve_and_rerank(question, n_results)
 
         context_text = "\n\n---\n\n".join(texts) if texts else "No relevant medical text documents found."
-        
-        system_content = f"""You are an empathetic, highly capable clinical AI assistant designed to support medical professionals and patients.
-        
-        Instructions:
-        1. Prioritize the provided Context Text and Context Images to answer the user's question accurately.
-        2. You may use your general medical knowledge to clarify, explain, or elaborate on the context to make the answer more helpful, but you must not contradict the provided context.
-        3. If the context is entirely irrelevant to the question, you may answer using your own knowledge, but gracefully mention that the specific documents did not cover this topic.
-        4. Do NOT start your answers with phrases like "According to the provided context" or "Based on the text". Answer directly, confidently, and professionally, as a caring doctor would.
-        5. Maintain a warm, empathetic, yet highly professional clinical tone.
-        6. You MUST include a medical disclaimer at the absolute end of your response. It MUST be separated from the rest of your response by exactly one blank line, a markdown horizontal rule (---), and another blank line.
-        
-        Example formatting for the disclaimer:
-        [Your clinical response here]
-        
-        ---
-        
-        *Disclaimer: I am an AI assistant. This information is for educational and clinical support purposes only and does not constitute professional medical advice, diagnosis, or treatment.*
-        
-        Context Text:
-        {context_text}"""
-        
+        system_content = self._build_system_prompt(context_text)
+
         # Construct the Human Message (Multimodal)
         human_content = [{"type": "text", "text": question}]
         
@@ -162,7 +172,7 @@ class RAGService:
         response = self.llm.invoke(messages)
         return response.content, citations
 
-    def get_answer_stream(self, question: str, n_results: int = 3, session_id: str = None, db = None):
+    def get_answer_stream(self, question: str, n_results: int = 3, session_id: str = None, db = None, image: str = None):
         # Get past messages if session exists
         past_msgs = []
         if session_id and db:
@@ -177,30 +187,11 @@ class RAGService:
         texts, citations, image_paths = self._retrieve_and_rerank(question, n_results)
 
         context_text = "\n\n---\n\n".join(texts) if texts else "No relevant medical text documents found."
-        
-        system_content = f"""You are an empathetic, highly capable clinical AI assistant designed to support medical professionals and patients.
-        
-        Instructions:
-        1. Prioritize the provided Context Text and Context Images to answer the user's question accurately.
-        2. You may use your general medical knowledge to clarify, explain, or elaborate on the context to make the answer more helpful, but you must not contradict the provided context.
-        3. If the context is entirely irrelevant to the question, you may answer using your own knowledge, but gracefully mention that the specific documents did not cover this topic.
-        4. Do NOT start your answers with phrases like "According to the provided context" or "Based on the text". Answer directly, confidently, and professionally, as a caring doctor would.
-        5. Maintain a warm, empathetic, yet highly professional clinical tone.
-        6. You MUST include a medical disclaimer at the absolute end of your response. It MUST be separated from the rest of your response by exactly one blank line, a markdown horizontal rule (---), and another blank line.
-        
-        Example formatting for the disclaimer:
-        [Your clinical response here]
-        
-        ---
-        
-        *Disclaimer: I am an AI assistant. This information is for educational and clinical support purposes only and does not constitute professional medical advice, diagnosis, or treatment.*
-        
-        Context Text:
-        {context_text}"""
-        
+        system_content = self._build_system_prompt(context_text)
+
         # Construct the Human Message (Multimodal)
         human_content = [{"type": "text", "text": question}]
-        
+
         # Attach all retrieved images to the prompt
         for img_path in image_paths:
             if os.path.exists(img_path):
@@ -209,7 +200,11 @@ class RAGService:
                     "type": "image_url",
                     "image_url": {"url": f"data:image/png;base64,{base64_image}"}
                 })
-        
+
+        # Attach the user's own uploaded image (e.g. an X-ray) for this turn, already a data URL
+        if image:
+            human_content.append({"type": "image_url", "image_url": {"url": image}})
+
         messages = [
             SystemMessage(content=system_content),
         ]

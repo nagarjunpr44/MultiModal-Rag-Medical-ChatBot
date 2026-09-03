@@ -7,7 +7,7 @@ import os
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000/api")
 
 st.set_page_config(
-    page_title="Multi-Modal Medical RAG",
+    page_title="Medibot",
     page_icon="⚕️",
     layout="wide"
 )
@@ -41,7 +41,7 @@ st.markdown("""
 
 # --- Sidebar (Upload and Controls) ---
 with st.sidebar:
-    st.title("⚕️ Medical RAG Setup")
+    st.title("⚕️ Medibot Setup")
     st.markdown("Upload clinical PDFs to expand the knowledge base.")
     
     uploaded_file = st.file_uploader("Upload Medical PDF", type=["pdf"])
@@ -71,7 +71,7 @@ with st.sidebar:
     """)
 
 # --- Main Chat Interface ---
-st.title("🩺 Medical Assistant Chatbot")
+st.title("🩺 Medibot")
 st.markdown("Ask questions based on the ingested clinical documents.")
 
 # Display chat messages from history

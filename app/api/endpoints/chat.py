@@ -32,7 +32,7 @@ async def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_d
     """
     try:
         return StreamingResponse(
-            rag_service.get_answer_stream(question=request.query, session_id=request.session_id, db=db),
+            rag_service.get_answer_stream(question=request.query, session_id=request.session_id, db=db, image=request.image),
             media_type="text/event-stream"
         )
     except Exception as e:
