@@ -17,6 +17,7 @@ torchvision>=0.17.0
 sentence-transformers>=2.5.0
 
 # Data Parsing & Utilities
+docling>=2.126.0  # Layout-aware PDF parsing, tables, figures, structure-aware chunking
 PyMuPDF>=1.23.21  # For parsing PDFs
 unstructured>=0.12.5 # For advanced document extraction
 Pillow>=10.2.0    # For image handling
