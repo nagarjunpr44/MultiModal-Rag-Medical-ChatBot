@@ -10,9 +10,6 @@ env/
 venv/
 ENV/
 
-# Project specific
-data/raw/*
-!data/raw/.gitkeep
-chroma_db/
-data/
+# Project specific (runtime state: SQLite, Chroma, PDFs, extracted images, corpus)
+/backend/data/
 PROJECT_TRACKER.md

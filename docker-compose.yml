@@ -1,25 +1,19 @@
-version: '3.8'
-
 services:
   backend-api:
-    build:
-      context: .
-      dockerfile: Dockerfile.api
+    build: ./backend
     container_name: medical-rag-api
     ports:
       - "8000:8000"
     volumes:
-      # Mount the data and database directories so data persists between container restarts
-      - ./data:/app/data
-      - ./chroma_db:/app/chroma_db
+      # All runtime state (SQLite, Chroma, PDFs, images, corpus) persists between container restarts
+      - ./backend/data:/app/data
     env_file:
       - .env
     restart: always
 
   frontend:
     build:
-      context: .
-      dockerfile: Dockerfile.frontend
+      context: ./frontend
       args:
         - VITE_API_BASE_URL=http://localhost:8000/api
     container_name: medical-rag-frontend

@@ -1,0 +1,47 @@
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    PROJECT_NAME: str = "Medibot API"
+    API_V1_STR: str = "/api/v1"
+
+    # Groq Settings
+    GROQ_API_KEY: str = ""
+
+    # OpenAI Settings (for Ragas Evaluation)
+    OPENAI_API_KEY: str | None = None
+
+    # All runtime state (SQLite, Chroma, uploaded PDFs, extracted images, BM25 corpus) lives here.
+    DATA_DIR: Path = BACKEND_DIR / "data"
+
+    # .env sits at the repo root, shared with docker-compose; resolved absolutely so CWD doesn't matter.
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR.parent / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.DATA_DIR / "raw"
+
+    @property
+    def images_dir(self) -> Path:
+        return self.DATA_DIR / "images"
+
+    @property
+    def corpus_path(self) -> Path:
+        return self.DATA_DIR / "corpus.json"
+
+    @property
+    def chroma_dir(self) -> Path:
+        return self.DATA_DIR / "chroma"
+
+    @property
+    def database_url(self) -> str:
+        return f"sqlite:///{self.DATA_DIR / 'medibot.db'}"
+
+
+settings = Settings()
+settings.raw_dir.mkdir(parents=True, exist_ok=True)
+settings.images_dir.mkdir(parents=True, exist_ok=True)
