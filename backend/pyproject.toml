@@ -22,7 +22,6 @@ dependencies = [
     "pillow>=10.2.0",
     "pydantic>=2.5.3",
     "pydantic-settings>=2.1.0",
-    "pymupdf>=1.23.21",
     "ragas>=0.1.7",
     "rank-bm25>=0.2.2",
     "requests>=2.31.0",
@@ -30,6 +29,5 @@ dependencies = [
     "sqlalchemy>=2.0.25",
     "streamlit>=1.31.1",
     "torchvision>=0.17.0",
-    "unstructured>=0.12.5",
     "uvicorn[standard]>=0.27.0",
 ]

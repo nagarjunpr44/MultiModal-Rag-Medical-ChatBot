@@ -1,89 +1,86 @@
-import os
 import json
-import fitz # PyMuPDF
-from typing import List
-from langchain_community.document_loaders import PyMuPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pathlib import Path
+
+from docling.datamodel.accelerator_options import AcceleratorOptions
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import PdfPipelineOptions
+from docling.document_converter import DocumentConverter, PdfFormatOption
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+
 from app.core.config import settings
 from app.db.vectordb import vector_db
 
+# Chunks are sized in the tokens of the CrossEncoder that re-ranks them (512-token window),
+# leaving headroom for the question it's paired with.
+RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+MAX_CHUNK_TOKENS = 400
+# Figures smaller than this on either side (px, after images_scale) are logos, icons and rules.
+MIN_IMAGE_SIDE = 100
+
+
 class DocumentProcessor:
     def __init__(self):
-        self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=200,
-            length_function=len,
-            add_start_index=True,
+        pipeline_options = PdfPipelineOptions(
+            generate_picture_images=True,
+            images_scale=2.0,
+            # ponytail: Docling's layout model crashes on Apple MPS (float64 tensors), so CPU everywhere;
+            # switch to "auto" to use CUDA on a GPU host once MPS is fixed upstream.
+            accelerator_options=AcceleratorOptions(device="cpu"),
         )
+        self.converter = DocumentConverter(
+            format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)}
+        )
+        self.chunker = HybridChunker(tokenizer=RERANKER_MODEL, max_tokens=MAX_CHUNK_TOKENS)
         self.collection = vector_db.get_collection()
 
-        # Directory to save extracted images for Chroma to reference
-        self.images_dir = str(settings.images_dir)
-
-    def extract_images(self, file_path: str) -> List[str]:
-        """Extracts images from a PDF and saves them to disk."""
-        doc = fitz.open(file_path)
-        image_paths = []
-        base_name = os.path.basename(file_path)
-        
-        for i in range(len(doc)):
-            page = doc[i]
-            image_list = page.get_images(full=True)
-            for img_index, img in enumerate(image_list):
-                xref = img[0]
-                base_image = doc.extract_image(xref)
-                image_bytes = base_image["image"]
-                image_ext = base_image["ext"]
-                image_path = os.path.join(self.images_dir, f"{base_name}_page{i}_img{img_index}.{image_ext}")
-                
-                with open(image_path, "wb") as f:
-                    f.write(image_bytes)
-                image_paths.append(image_path)
-                
-        return image_paths
-
     def process_pdf(self, file_path: str):
-        """Loads a PDF, extracts text and images, and stores them in the Multimodal Vector DB."""
-        print(f"Processing document: {file_path}")
-        
-        # 1. Process Text
-        loader = PyMuPDFLoader(file_path)
-        docs = loader.load()
-        chunks = self.text_splitter.split_documents(docs)
-        
-        texts = [chunk.page_content for chunk in chunks]
-        text_metadatas = [chunk.metadata for chunk in chunks]
-        text_ids = [f"{os.path.basename(file_path)}_text_{i}" for i in range(len(chunks))]
+        """Parses a PDF with Docling, chunks it along its section structure, and stores text + figures in the Vector DB."""
+        path = Path(file_path)
+        print(f"Processing document: {path}")
+        doc = self.converter.convert(path).document
 
-        # 2. Process Images
-        image_uris = self.extract_images(file_path)
-        image_ids = [f"{os.path.basename(file_path)}_img_{i}" for i in range(len(image_uris))]
-        image_metadatas = [{"source": file_path, "type": "image"} for _ in image_uris]
-        
+        # 1. Text: layout-aware chunks that never split mid-section/table, prefixed with their headings.
+        # Pages are stored 0-indexed (the index's existing convention); citations add 1 for display.
+        texts, text_metadatas = [], []
+        for chunk in self.chunker.chunk(doc):
+            texts.append(self.chunker.contextualize(chunk))
+            page_no = chunk.meta.doc_items[0].prov[0].page_no
+            text_metadatas.append({"source": path.name, "page": page_no - 1, "type": "text"})
+        text_ids = [f"{path.name}_text_{i}" for i in range(len(texts))]
+
+        # 2. Figures, cropped by Docling's layout model
+        image_uris, image_metadatas = [], []
+        for i, picture in enumerate(doc.pictures):
+            image = picture.get_image(doc)
+            if image is None or min(image.size) < MIN_IMAGE_SIDE:
+                continue
+            page_no = picture.prov[0].page_no
+            image_path = settings.images_dir / f"{path.name}_page{page_no - 1}_img{i}.png"
+            image.save(image_path)
+            image_uris.append(str(image_path))
+            image_metadatas.append({"source": path.name, "page": page_no - 1, "type": "image"})
+        image_ids = [f"{path.name}_img_{i}" for i in range(len(image_uris))]
+
         # 3. Insert into Vector Database
-        # Chroma's OpenCLIP function handles both texts and URIs simultaneously if needed,
-        # but inserting them separately is cleaner.
-        
         if texts:
             self.collection.add(documents=texts, metadatas=text_metadatas, ids=text_ids)
             print(f"Inserted {len(texts)} text chunks.")
-            
+
             # Save texts to a global corpus for BM25 (Sparse) Retrieval
             corpus_path = settings.corpus_path
             corpus = []
-            if os.path.exists(corpus_path):
+            if corpus_path.exists():
                 try:
-                    with open(corpus_path, "r") as f:
-                        corpus = json.load(f)
+                    corpus = json.loads(corpus_path.read_text())
                 except json.JSONDecodeError:
                     pass
             corpus.extend(texts)
-            with open(corpus_path, "w") as f:
-                json.dump(corpus, f)
+            corpus_path.write_text(json.dumps(corpus))
             print("Updated BM25 corpus.")
-            
+
         if image_uris:
             self.collection.add(uris=image_uris, metadatas=image_metadatas, ids=image_ids)
-            print(f"Inserted {len(image_uris)} extracted images.")
+            print(f"Inserted {len(image_uris)} extracted figures.")
+
 
 document_processor = DocumentProcessor()
