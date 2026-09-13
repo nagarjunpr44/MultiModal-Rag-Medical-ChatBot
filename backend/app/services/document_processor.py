@@ -74,7 +74,7 @@ class DocumentProcessor:
                     corpus = json.loads(corpus_path.read_text())
                 except json.JSONDecodeError:
                     pass
-            corpus.extend(texts)
+            corpus.extend({"text": t, "metadata": m} for t, m in zip(texts, text_metadatas))
             corpus_path.write_text(json.dumps(corpus))
             print("Updated BM25 corpus.")
 

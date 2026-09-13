@@ -35,17 +35,21 @@ class RAGService:
         if settings.corpus_path.exists():
             try:
                 with open(settings.corpus_path, "r") as f:
-                    corpus = json.load(f)
+                    # ponytail: pre-Docling corpora are bare strings (no metadata, so uncitable);
+                    # drop this fallback once every document has been re-ingested.
+                    corpus = [r if isinstance(r, dict) else {"text": r, "metadata": {}} for r in json.load(f)]
                 if corpus:
-                    self.bm25_retriever = BM25Retriever.from_texts(corpus)
+                    self.bm25_retriever = BM25Retriever.from_texts(
+                        [r["text"] for r in corpus], metadatas=[r["metadata"] for r in corpus]
+                    )
             except Exception as e:
                 print(f"Failed to load BM25 corpus: {e}")
 
     def _build_citations(self, metas: List[dict]) -> List[dict]:
         """Turn surviving-chunk metadata into deduped, human-readable page citations.
 
-        BM25 hits carry no metadata (corpus.json stores bare strings), so they're
-        skipped rather than cited. PyMuPDF pages are 0-indexed, so +1 for display.
+        Chunks without source/page (legacy bare-string corpus entries) are skipped
+        rather than cited. Pages are stored 0-indexed, so +1 for display.
         """
         seen = set()
         citations = []
@@ -72,7 +76,7 @@ class RAGService:
             include=['documents', 'uris', 'metadatas']
         )
 
-        candidates = []  # (text, metadata) pairs, metadata may be None for BM25 hits
+        candidates = []  # (text, metadata) pairs; metadata is empty for legacy corpus entries
         image_paths = []
 
         # Chroma returns lists of lists
@@ -97,7 +101,7 @@ class RAGService:
             existing_texts = {text for text, _ in candidates}
             for d in bm25_docs:
                 if d.page_content not in existing_texts:
-                    candidates.append((d.page_content, None))
+                    candidates.append((d.page_content, d.metadata))
                     existing_texts.add(d.page_content)
 
         # Stage 2: Re-rank the retrieved text candidates
