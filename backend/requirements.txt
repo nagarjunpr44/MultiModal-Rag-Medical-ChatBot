@@ -12,6 +12,7 @@ langchain-community>=0.0.25
 
 # Vector Database & Embeddings
 chromadb>=1.5.9
+qdrant-client>=1.15
 open-clip-torch>=2.24.0
 torchvision>=0.17.0
 sentence-transformers>=2.5.0
