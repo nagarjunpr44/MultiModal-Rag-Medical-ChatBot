@@ -6,8 +6,11 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 1 **done** and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** Phase 2, starting with **2.3 the reranker bake-off** — it is now the limiting stage (pool 96%, top-3 83%) — then 2.1 query rewriting for the 50% follow-ups.
+**Current phase:** Phase 2 mostly done (rewrite, top-5, calibrated gate, numbered sources, real citations). Left: 2.7b inspector, explicit token budget, parent expansion, payload filters.
+**Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
+
+**Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
+**Next step:** finish Phase 2 (retrieval inspector, token budget, parent expansion, filters), then Phase 3 figures.
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -162,7 +165,7 @@ Model serving: embedder + reranker (TEI container or hosted API) · LLM: Groq (v
   - Model `qwen/qwen3.8-27b` (3.6 retired), `max_tokens=1024`, `timeout=60`.
   - Primary uses `max_retries=0` and falls back to `GROQ_API_KEY2` via `with_fallbacks`.
   - **Capacity note:** 8k tokens/min per key (input + output) means only a few chat turns a minute per key. Real traffic needs a paid tier or more providers (Phase 5.8).
-- [ ] **2. SSE error event + consistent history** (`api/routes/chat.py:47-61`, `frontend/src/features/chat/hooks/use-chat.ts:73-89`)
+- [x] **2. SSE error event + consistent history** (`api/routes/chat.py:47-61`, `frontend/src/features/chat/hooks/use-chat.ts:73-89`)
   - `tokens` is lazy, so LLM errors happen after HTTP 200. Emit `data: {"error": "..."}`.
   - Save the user and assistant messages together after success, in one commit.
 - [ ] **3. Don't re-ingest with the uncommitted `document_processor.py` diff.** Verified: delete-by-basename matches no legacy rows (they store absolute paths); an `add` with a duplicate ID keeps the old row; the glob deletes the image files while their rows survive. Phase 1 replaces it with a fresh Qdrant collection. → Tick when that diff is discarded or superseded.
@@ -400,29 +403,29 @@ question (+history)
 ```
 
 ### Steps
-- [ ] **2.1 Rewrite follow-ups** into standalone queries, only when history exists. (Baseline: follow-up hit@3 38%, dense 0%.)
+- [x] **2.1 Rewrite follow-ups** into standalone queries, only when history exists. (Baseline: follow-up hit@3 38%, dense 0%.) → **done: 75% (was 50%)**
   - Run it on a **small Groq model** (e.g. `openai/gpt-oss-20b`): limits are per model, so this doesn't spend the answering model's 8k/min.
   - Persist the **rewritten query and retrieved chunk IDs on each message**, so later turns can cite what an earlier turn used (V3).
   - **Reuse vs re-retrieve:** cheap checks first (pronouns, "what about", embedding similarity to the previous query), LLM only for ambiguous cases. Measure: does skipping retrieval hurt hit@3 on the follow-up set?
   - Summarize older turns when history exceeds its budget; keep the last ~5 turns verbatim.
-- [ ] **2.2 Hybrid search in one Qdrant query:** prefetch dense + BM25 → RRF with **`k` set explicitly** (60); tune weighted RRF against the eval.
-- [ ] **2.3 Reranker bake-off** (hit@5 + p95 for 50 candidates on deployment hardware):
+- [x] **2.2 Hybrid search in one Qdrant query:** prefetch dense + BM25 → RRF with **`k` set explicitly** (60); tune weighted RRF against the eval. → **done in Phase 1**
+- [~] **2.3 Reranker bake-off — SKIPPED (owner: keep the models).** Revisit only if the eval shows the reranker capping quality. Original plan: (hit@5 + p95 for 50 candidates on deployment hardware):
   - [ ] `ms-marco-MiniLM-L-6-v2` (baseline)
   - [ ] `bge-reranker-v2-m3`
   - [ ] `Qwen3-Reranker-0.6B`
   - [ ] Hosted: Cohere Rerank 4 / zerank-2 / Voyage rerank
-- [ ] **2.4 Abstention gate:** calibrate τ **per reranker** from the score distributions (baseline MiniLM: answerable min −1.77, not_in_corpus max −1.74, so they touch; review after 0.1c). Below τ: fixed refusal + disclaimer, no LLM call. Keep the prompt guardrail as a second line.
-- [ ] **2.5 Selection:** score ≥ τ, cap 5–6, dedupe overlaps.
+- [x] **2.4 Abstention gate:** calibrate τ **per reranker** from the score distributions (baseline MiniLM: answerable min −1.77, not_in_corpus max −1.74, so they touch; review after 0.1c). Below τ: fixed refusal + disclaimer, no LLM call. Keep the prompt guardrail as a second line. → **done: τ = −1.0, 96% answered / 90% refused**
+- [x] **2.5 Selection:** score ≥ τ, cap 5–6, dedupe overlaps. → **done: top 5, max 2 chunks per page**
   - **Parent expansion (small-to-big) as a measured experiment, not an afterthought:** retrieve the chunk, send its whole section (`parent_id`), dedupe repeated parents. V2 calls this the main fix for chunks that lose their context.
-- [ ] **2.6 Context assembly:**
+- [x] **2.6 Context assembly:** → **done**
   - Retrieved text leaves the system prompt and goes into the user turn inside `<sources>`: `[1] Medical_book.pdf p.212–213 · Section`.
   - Log `PROMPT_VERSION`.
   - **Append the disclaimer in code**, remove it from the prompt, strip it from history.
   - **Explicit token budget**, enforced not advisory: system prompt + history + sources + response reserve must fit Groq's 8k/min. Over budget: trim sources first, then summarize history.
   - **Best chunks first** ("lost in the middle": attention drops for content buried mid-context).
-- [ ] **2.7 Generation:** streaming stays; the prompt asks for inline `[n]` markers. **Stop generating when the client disconnects** (saves rate-limit budget).
+- [x] **2.7 Generation:** streaming stays; the prompt asks for inline `[n]` markers. **Stop generating when the client disconnects** (saves rate-limit budget). → **done (client-disconnect handling still open)**
 - [ ] **2.7b Retrieval inspector** (V3: "tooling to inspect retrievals is not optional"): a CLI that prints every stage's top chunks with scores for one question, plus a "sources & scores" panel in the UI. Doubles as the demo feature that shows *why* an answer was given.
-- [ ] **2.8 Citations:** parse `[n]` from the finished answer → cite only those. Log substantive answers that cite nothing (the "citation coverage" metric).
+- [x] **2.8 Citations:** parse `[n]` from the finished answer → cite only those. Log substantive answers that cite nothing (the "citation coverage" metric). → **done**
 - [ ] **2.9 Ready for more data:** payload filters (book, edition, specialty) in the search function; `group_by` document when one book dominates; scalar quantization only when RAM is the limit.
 - [ ] **2.10 (Optional experiment) Contextual Retrieval:** an LLM-written context per chunk, prepended before embedding and BM25 (Anthropic: −35% failures, −49% with BM25, −67% with rerank). Build it as `v2-contextual` via the alias workflow, cached by chunk hash; adopt only if the gain justifies the cost.
 
@@ -466,6 +469,26 @@ backend/app/rag/
 | Pre-generation citations (today) | Lists what was retrieved, not what was used. |
 
 ---
+
+
+- **2026-09-17: Phase 2 pipeline landed.** `app/rag/retrieve.py` (rewrite → search → rerank → gate → select) and `app/rag/generate.py` (numbered sources → LLM → citations); `rag_service` is now only the entry point.
+
+  | metric | Phase 1 | **Phase 2** |
+  |---|---|---|
+  | correct page in top 3 | 83% | **87%** |
+  | correct page in top 10 | 96% | **100%** |
+  | follow-up top 3 | 50% | **75%** |
+  | follow-up top 10 | 75% | **100%** |
+  | answerable answered (gate) | 89% | **96%** |
+  | off-topic refused | 90% | 90% |
+
+  - Query rewriting did the heavy lifting on follow-ups ("prevent them?" → "prevent bedsores?"), on `openai/gpt-oss-20b` so it doesn't spend the answering model's rate limit.
+  - Top 5 chunks reach the LLM instead of 3; max 2 chunks from any one page.
+  - Gate calibrated to −1.0 from the score distributions; below it the app refuses **without an LLM call**.
+  - Sources moved into the user turn as numbered extracts (a document can't pose as an instruction); citations come from the `[n]` markers the answer used.
+  - Disclaimer appended in code; history capped at 6 turns with replayed disclaimers stripped.
+  - Stream failures emit an SSE `error` event and the UI shows it.
+  - Eval rewrites follow-up queries like the app does, and defaults its threshold to `retrieve.MIN_SCORE`.
 
 ## Phase 3: Multimodal v2
 
