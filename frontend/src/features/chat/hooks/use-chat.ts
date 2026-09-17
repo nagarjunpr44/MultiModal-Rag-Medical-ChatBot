@@ -70,7 +70,12 @@ export function useChat({ onNavigate }: { onNavigate?: () => void } = {}) {
       setIsStreaming(true);
       let firstChunkReceived = false;
 
-      for await (const { content, citations } of api.streamChat({ query: text, session_id: sessionId, image })) {
+      for await (const { content, citations, error } of api.streamChat({ query: text, session_id: sessionId, image })) {
+        if (error) {
+          // The backend failed after the stream opened; surface it instead of stopping silently
+          setMessages((prev) => [...prev, { role: "assistant", content: `⚠️ ${error}` }]);
+          break;
+        }
         if (content) {
           if (!firstChunkReceived) {
             firstChunkReceived = true;

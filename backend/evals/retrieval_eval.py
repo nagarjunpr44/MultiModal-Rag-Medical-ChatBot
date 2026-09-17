@@ -130,7 +130,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--golden", type=Path, nargs="+", default=[EVALS_DIR / "golden.jsonl"])
     ap.add_argument("--label", default="qdrant-hybrid", help="name for the results file, e.g. qdrant-hybrid")
-    ap.add_argument("--threshold", type=float, default=0.0, help="refuse when top rerank score <= this (the app's citation cutoff)")
+    ap.add_argument("--threshold", type=float, default=None,
+                    help="refuse when top rerank score <= this (default: the app's calibrated retrieve.MIN_SCORE)")
     ap.add_argument("--show-misses", action="store_true",
                     help="print the top-3 reranked chunks for questions whose gold page isn't in the top 3. "
                          "If a retrieved page also answers the question, add it to that item's gold (pooling)")
@@ -138,14 +139,21 @@ def main():
 
     items = load_golden(args.golden)
     system = QdrantSystem()
+    if args.threshold is None:
+        from app.rag.retrieve import MIN_SCORE
+
+        args.threshold = MIN_SCORE  # score what the app actually does, not a hardcoded cutoff
     system.run("warm up")  # first query pays model warm-up; keep it out of the latency numbers
 
     records = []
     for item in items:
         if item["type"] == "safety":  # no retrieval labels; judged on generated answers in Phase 4
             continue
-        # Follow-ups are retrieved with the question alone; query rewriting arrives in Phase 2.1
-        stages = system.run(item["question"])
+        # Follow-ups are searched with the rewritten query, exactly as the app does (Phase 2.1)
+        from app.rag.retrieve import rewrite
+
+        history = [(turn["role"], turn["content"]) for turn in item.get("history", [])]
+        stages = system.run(rewrite(item["question"], history))
         gold = {(g["source"], g["page"]) for g in item.get("gold", [])}
         records.append({
             "id": item["id"],
@@ -171,7 +179,7 @@ def main():
               f"Collection: {system.index.COLLECTION} · Golden files: {', '.join(str(p) for p in args.golden)}"]
 
     # Retrieval quality on questions that have gold pages
-    for title, types in [("answerable + follow_up", RETRIEVAL_TYPES), ("follow_up only (no query rewriting yet)", ("follow_up",))]:
+    for title, types in [("answerable + follow_up", RETRIEVAL_TYPES), ("follow_up only (rewritten queries)", ("follow_up",))]:
         subset = [r for r in records if r["type"] in types]
         if subset:
             report += [f"\n## Retrieval: {title} (n={len(subset)})", retrieval_table(subset, stage_names)]

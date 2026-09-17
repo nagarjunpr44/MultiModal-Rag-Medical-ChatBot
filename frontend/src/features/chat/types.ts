@@ -16,8 +16,10 @@ export interface ChatSession {
   created_at: string;
 }
 
-/** One SSE event from POST /chat/stream: tokens arrive as `content`, then a single `citations` event. */
+/** One SSE event from POST /chat/stream: tokens arrive as `content`, then a single `citations` event.
+ *  A failure mid-answer arrives as `error` (the response is already a 200 by then). */
 export interface StreamEvent {
   content?: string;
   citations?: Citation[];
+  error?: string;
 }

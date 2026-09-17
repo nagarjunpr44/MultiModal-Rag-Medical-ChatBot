@@ -44,17 +44,22 @@ def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
         db.add(ChatMessage(session_id=request.session_id, role="user", content=request.query))
         db.commit()
 
-    try:
-        tokens, citations = rag_service.stream_answer(question=request.query, history=history, image=request.image)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
     def event_stream():
-        answer = []
-        for token in tokens:
-            answer.append(token)
-            yield f"data: {json.dumps({'content': token})}\n\n"
-        yield f"data: {json.dumps({'citations': citations})}\n\n"
+        answer, citations = [], []
+        try:
+            # Citations are known only once the answer is written: they come from its [n] markers
+            for kind, payload in rag_service.stream_answer(question=request.query, history=history, image=request.image):
+                if kind == "content":
+                    answer.append(payload)
+                    yield f"data: {json.dumps({'content': payload})}\n\n"
+                else:
+                    citations = payload
+                    yield f"data: {json.dumps({'citations': citations})}\n\n"
+        except Exception as exc:
+            # The response is already a 200 by now, so failures have to travel as an event
+            print(f"stream failed: {exc}")
+            yield f"data: {json.dumps({'error': 'Generation failed. Please try again.'})}\n\n"
+            return  # leave the turn unsaved rather than storing half an answer
 
         if request.session_id:
             db.add(ChatMessage(session_id=request.session_id, role="assistant", content="".join(answer), citations=json.dumps(citations)))
