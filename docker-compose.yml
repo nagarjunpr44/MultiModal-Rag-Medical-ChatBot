@@ -1,4 +1,5 @@
 services:
+  # The vector + keyword index is Qdrant Cloud (QDRANT_URL / QDRANT_API_KEY in .env), so nothing to run here.
   backend-api:
     build: ./backend
     container_name: medical-rag-api

@@ -11,9 +11,18 @@ class Settings(BaseSettings):
 
     # Groq Settings
     GROQ_API_KEY: str = ""
+    # Optional second Groq account; the LLM falls back to it when the primary errors (e.g. 429 rate limit)
+    GROQ_API_KEY2: str = ""
 
-    # OpenAI Settings (for Ragas Evaluation)
+    # OpenAI Settings (offline only: Ragas + eval question drafting)
     OPENAI_API_KEY: str | None = None
+
+    # Qdrant Cloud: holds every chunk's dense vector + BM25 sparse vector
+    QDRANT_URL: str = ""
+    QDRANT_API_KEY: str = ""
+
+    # Anonymous uploads write straight into the prompt's knowledge base; keep off until auth exists (Phase 5)
+    ALLOW_UPLOADS: bool = False
 
     # All runtime state (SQLite, Chroma, uploaded PDFs, extracted images, BM25 corpus) lives here.
     DATA_DIR: Path = BACKEND_DIR / "data"
@@ -32,6 +41,11 @@ class Settings(BaseSettings):
     @property
     def corpus_path(self) -> Path:
         return self.DATA_DIR / "corpus.json"
+
+    @property
+    def parsed_dir(self) -> Path:
+        # Docling output cached by file hash, so re-chunking never re-parses a PDF
+        return self.DATA_DIR / "parsed"
 
     @property
     def chroma_dir(self) -> Path:

@@ -1,33 +1,47 @@
-import os
-import sys
+"""Ingest PDFs into the search index (Roadmap Phase 1).
 
-
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+Run from backend/:
+  .venv/bin/python -m scripts.ingest_data                 # every PDF in data/raw, skipping unchanged ones
+  .venv/bin/python -m scripts.ingest_data --file x.pdf    # one file
+  .venv/bin/python -m scripts.ingest_data --force         # re-chunk and re-embed even if unchanged
+  .venv/bin/python -m scripts.ingest_data --status        # what's indexed right now
+"""
+import argparse
+import time
+from pathlib import Path
 
 from app.core.config import settings
-from app.services.document_processor import document_processor
+from app.db.database import Base, SessionLocal, engine
+from app.models.document import Document
+from app.rag.ingest import ingest_file
+
 
 def main():
-    data_dir = settings.raw_dir
-    
-    if not os.path.exists(data_dir):
-        print(f"Directory {data_dir} does not exist.")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--file", type=Path, help="a single PDF (default: every PDF in data/raw)")
+    ap.add_argument("--force", action="store_true", help="re-run even if the file and pipeline are unchanged")
+    ap.add_argument("--status", action="store_true", help="print the registry and exit")
+    args = ap.parse_args()
+
+    Base.metadata.create_all(bind=engine)
+
+    if args.status:
+        db = SessionLocal()
+        for d in db.query(Document).all():
+            print(f"{d.document_key:<40} {d.status:<10} pipeline v{d.pipeline_version} "
+                  f"{d.page_count or '?'} pages, {d.chunk_count or 0} chunks  {d.error or ''}")
+        db.close()
         return
 
-    # Look for any PDF files in the raw data directory
-    files = [f for f in os.listdir(data_dir) if f.endswith('.pdf')]
-    
-    if not files:
-        print(f"No PDF files found in {data_dir}. Please add some medical PDFs to ingest.")
-        return
-
-    for file in files:
-        file_path = os.path.join(data_dir, file)
+    files = [args.file] if args.file else sorted(settings.raw_dir.glob("*.pdf"))
+    for path in files:
+        start = time.time()
         try:
-            document_processor.process_pdf(file_path)
-            print(f"Successfully processed {file}\n")
-        except Exception as e:
-            print(f"Failed to process {file}: {str(e)}\n")
+            result = ingest_file(path, force=args.force)
+            print(f"{result} in {time.time() - start:.1f}s")
+        except Exception as exc:
+            print(f"FAILED {path.name}: {exc}")
+
 
 if __name__ == "__main__":
     main()
