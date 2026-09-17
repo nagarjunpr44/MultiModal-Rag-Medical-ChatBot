@@ -1,134 +1,89 @@
 import base64
 import os
-import json
 from typing import Iterator, List, Sequence, Tuple
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
-from langchain_community.retrievers import BM25Retriever
-from app.db.vectordb import vector_db
 from app.core.config import settings
+from app.rag import index
 from sentence_transformers import CrossEncoder
 
 def encode_image(image_path: str) -> str:
     with open(image_path, "rb") as image_file:
         return base64.b64encode(image_file.read()).decode('utf-8')
 
+# Groq vision model. qwen3.6-27b was retired (404); qwen3.8-27b is its replacement on both accounts.
+LLM_MODEL = "qwen/qwen3.8-27b"
+# Output cap. Groq allows 8,000 tokens/min per key (input + output), and its limiter counts part of the
+# *requested* max_tokens up front, so an uncapped request eats the budget. Longest stored answer is ~900 tokens.
+# Measured 2026-09-17: each attached image = 1,794 input tokens, regardless of image size.
+LLM_MAX_TOKENS = 1024
+# Candidates the reranker scores. Matches the eval, where 30 was enough to reach a 96% ceiling.
+CANDIDATE_POOL = 30
+
+
+def _groq_llm(api_key: str, max_retries: int) -> ChatGroq:
+    return ChatGroq(
+        model=LLM_MODEL,
+        api_key=api_key,
+        temperature=0,
+        reasoning_effort="none",  # qwen emits chain-of-thought tokens by default; we want the answer only
+        max_tokens=LLM_MAX_TOKENS,
+        timeout=60,  # the SDK default is no timeout, which pins a threadpool worker forever
+        max_retries=max_retries,
+    )
+
+
 class RAGService:
     def __init__(self):
-        # Initialize Groq Vision LLM
-        # meta-llama/llama-4-scout-17b-16e-instruct was retired from Groq; qwen3.6-27b is
-        # the current vision-capable model, but defaults to emitting chain-of-thought
-        # ("reasoning") tokens instead of a direct answer, so it's turned off here.
-        self.llm = ChatGroq(
-            temperature=0,
-            groq_api_key=settings.GROQ_API_KEY,
-            model_name="qwen/qwen3.6-27b",
-            reasoning_effort="none",
-        )
-        self.collection = vector_db.get_collection()
-        
-        # Initialize Cross-Encoder for text re-ranking
+        if settings.GROQ_API_KEY2:
+            # Primary fails fast (no retries) so a 429 switches to the backup account immediately.
+            # Streaming falls back too, as long as the error happens before the first token (429s do).
+            self.llm = _groq_llm(settings.GROQ_API_KEY, max_retries=0).with_fallbacks(
+                [_groq_llm(settings.GROQ_API_KEY2, max_retries=2)]
+            )
+        else:
+            self.llm = _groq_llm(settings.GROQ_API_KEY, max_retries=2)
+        # Retrieval lives in app/rag/index.py now (Qdrant hybrid); this service only reranks and generates.
         self.reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', max_length=512)
-        
-        # Load BM25 Retriever if corpus exists
-        self.bm25_retriever = None
-        if settings.corpus_path.exists():
-            try:
-                with open(settings.corpus_path, "r") as f:
-                    # ponytail: pre-Docling corpora are bare strings (no metadata, so uncitable);
-                    # drop this fallback once every document has been re-ingested.
-                    corpus = [r if isinstance(r, dict) else {"text": r, "metadata": {}} for r in json.load(f)]
-                if corpus:
-                    self.bm25_retriever = BM25Retriever.from_texts(
-                        [r["text"] for r in corpus], metadatas=[r["metadata"] for r in corpus]
-                    )
-            except Exception as e:
-                print(f"Failed to load BM25 corpus: {e}")
 
     def _build_citations(self, metas: List[dict]) -> List[dict]:
-        """Turn surviving-chunk metadata into deduped, human-readable page citations.
+        """Deduped page citations from the payloads of the chunks that survived reranking.
 
-        Chunks without source/page (legacy bare-string corpus entries) are skipped
-        rather than cited. Pages are stored 0-indexed, so +1 for display.
+        Pages are stored 1-indexed by the Phase 1 ingest, matching what a PDF viewer shows.
+        A chunk spanning pages is cited at its first page.
         """
         seen = set()
         citations = []
         for meta in metas:
-            if not meta:
-                continue
-            source, page = meta.get("source"), meta.get("page")
+            source, page = (meta or {}).get("source"), (meta or {}).get("page_start")
             if source is None or page is None:
                 continue
             name = os.path.basename(source)
-            key = (name, page)
-            if key in seen:
+            if (name, page) in seen:
                 continue
-            seen.add(key)
-            citations.append({"source": name, "page": page + 1})
+            seen.add((name, page))
+            citations.append({"source": name, "page": page})
         return citations
 
     def _retrieve_and_rerank(self, question: str, n_results: int):
-        # Retrieve a larger pool of candidates for the first stage
-        initial_k = max(15, n_results * 5)
-        results = self.collection.query(
-            query_texts=[question],
-            n_results=initial_k,
-            include=['documents', 'uris', 'metadatas']
-        )
+        """Stage 1: Qdrant hybrid search (dense + BM25, fused by RRF). Stage 2: cross-encoder rerank.
 
-        candidates = []  # (text, metadata) pairs; metadata is empty for legacy corpus entries
-        image_paths = []
+        Measured 2026-09-17 against the golden set: a correct page reaches the LLM for 83% of questions
+        (was 76% on the old Chroma/CLIP path), and is in the candidate pool for 96% (was 80%).
+        """
+        candidates = index.search(question, limit=CANDIDATE_POOL, candidates=CANDIDATE_POOL // 2)
+        if not candidates:
+            return [], [], []
 
-        # Chroma returns lists of lists
-        doc_list = results.get("documents", [[]])[0]
-        uri_list = results.get("uris", [[]])[0]
-        meta_list = results.get("metadatas", [[]])[0]
+        scores = self.reranker.predict([[question, p.payload["text"]] for p in candidates])
+        top = sorted(zip(scores, candidates), key=lambda x: x[0], reverse=True)[:n_results]
 
-        for doc, uri, meta in zip(doc_list, uri_list, meta_list):
-            if doc is not None:
-                candidates.append((doc, meta))
-            if uri is not None:
-                # Chroma keeps the absolute URI from ingest time; resolve by filename so moving
-                # the data dir (or running in Docker) doesn't silently drop every image.
-                path = str(settings.images_dir / os.path.basename(uri))
-                if path not in image_paths:
-                    image_paths.append(path)
-
-        # Sparse Retrieval (BM25)
-        if self.bm25_retriever:
-            self.bm25_retriever.k = initial_k
-            bm25_docs = self.bm25_retriever.invoke(question)
-            existing_texts = {text for text, _ in candidates}
-            for d in bm25_docs:
-                if d.page_content not in existing_texts:
-                    candidates.append((d.page_content, d.metadata))
-                    existing_texts.add(d.page_content)
-
-        # Stage 2: Re-rank the retrieved text candidates
-        if candidates:
-            # Pair query with each text chunk for the Cross-Encoder
-            cross_inp = [[question, text] for text, _ in candidates]
-            scores = self.reranker.predict(cross_inp)
-
-            # Sort by predicted relevance score (descending)
-            scored = sorted(zip(scores, candidates), key=lambda x: x[0], reverse=True)
-
-            # Select the top n_results
-            top = scored[:n_results]
-            texts = [text for _, (text, _) in top]
-            # ponytail: cross-encoder/ms-marco-MiniLM scores are raw logits where
-            # ~0 is the empirical relevant/irrelevant boundary. Without this, the
-            # "closest available" chunks get cited even for off-topic questions
-            # (e.g. "who won the 2022 world cup") that the LLM correctly refuses.
-            citations = self._build_citations(meta for score, (_, meta) in top if score > 0)
-        else:
-            texts = []
-            citations = []
-
-        # Select top N images to avoid context overflow
-        image_paths = image_paths[:n_results]
-
-        return texts, citations, image_paths
+        texts = [p.payload["text"] for _, p in top]
+        # ms-marco-MiniLM returns raw logits where ~0 is the relevant/irrelevant boundary. Without this
+        # cut, off-topic questions ("who won the 2022 world cup") still get cited sources attached.
+        citations = self._build_citations(p.payload for score, p in top if score > 0)
+        # Retrieved figures return in Phase 3, rebuilt from Docling; the legacy image path is gone.
+        return texts, citations, []
 
     def _build_system_prompt(self, context_text: str) -> str:
         return f"""You are an empathetic, highly capable clinical AI assistant designed to support medical professionals and patients.

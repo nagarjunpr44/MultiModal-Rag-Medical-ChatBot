@@ -4,17 +4,23 @@ import shutil
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
 from app.core.config import settings
-from app.services.document_processor import document_processor
+from app.rag.ingest import ingest_file
 
 router = APIRouter()
 
+
 @router.post("/upload")
 def upload_document(file: UploadFile = File(...)):
+    """Accept a PDF and index it.
+
+    Off by default: anyone who can upload can put text into the knowledge base, and that text reaches
+    the prompt. Until Phase 5 adds auth + an admin role, ingest with `python -m scripts.ingest_data`.
+    Sync on purpose: ingestion blocks, so FastAPI runs it in its threadpool.
     """
-    Accepts a medical PDF file, saves it to the raw documents dir, and processes it into the Vector DB.
-    Sync on purpose: ingestion blocks, so it runs in FastAPI's threadpool.
-    """
-    if not file.filename.endswith(".pdf"):
+    if not settings.ALLOW_UPLOADS:
+        raise HTTPException(status_code=403, detail="Uploads are disabled. Ingest with scripts.ingest_data.")
+
+    if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are currently supported.")
 
     # .name strips any client-supplied directories (e.g. "../../x.pdf")
@@ -24,9 +30,8 @@ def upload_document(file: UploadFile = File(...)):
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
-        document_processor.process_pdf(str(file_path))
-
-        return {"status": "success", "message": f"Successfully processed and ingested {file.filename}"}
+        result = ingest_file(file_path)  # same incremental path as the CLI: unchanged files are skipped
+        return {"status": "success", **result}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
