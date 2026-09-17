@@ -475,14 +475,14 @@ backend/app/rag/
 
   | metric | Phase 1 | **Phase 2** |
   |---|---|---|
-  | correct page in top 3 | 83% | **87%** |
+  | correct page in top 3 | 83% | **89%** |
   | correct page in top 10 | 96% | **100%** |
-  | follow-up top 3 | 50% | **75%** |
+  | follow-up top 3 | 50% | **88%** |
   | follow-up top 10 | 75% | **100%** |
   | answerable answered (gate) | 89% | **96%** |
   | off-topic refused | 90% | 90% |
 
-  - Query rewriting did the heavy lifting on follow-ups ("prevent them?" → "prevent bedsores?"), on `openai/gpt-oss-20b` so it doesn't spend the answering model's rate limit.
+  - **Follow-ups are fixed with conversation memory, not a rewrite model** (owner's suggestion, then measured). The search engine is what lacks context, not the LLM: carrying the previous question into the query gives **88% top-3 vs 50%** without it, beating an LLM rewrite's 75% while being ~950 ms faster and free. Reranking uses the same enriched query — scoring against the bare pronoun question dropped it back to 50%. `app/rag/llm.py` no longer has a rewrite model.
   - Top 5 chunks reach the LLM instead of 3; max 2 chunks from any one page.
   - Gate calibrated to −1.0 from the score distributions; below it the app refuses **without an LLM call**.
   - Sources moved into the user turn as numbered extracts (a document can't pose as an instruction); citations come from the `[n]` markers the answer used.
