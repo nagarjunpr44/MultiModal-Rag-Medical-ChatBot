@@ -11,18 +11,11 @@ from typing import Sequence
 from sentence_transformers import CrossEncoder
 
 from app.rag import index
-from app.rag.llm import REWRITE_MODEL, chat_model
 
 CANDIDATE_POOL = 30  # what the reranker scores; a correct page is in this pool for 96% of questions
 TOP_K = 5  # what reaches the LLM: top-5 holds a correct page for 94% of questions, top-3 only 83%
 MIN_SCORE = -1.0  # calibrated: keeps 93% of answerable questions, refuses 90% of off-topic/not-in-corpus
 MAX_PER_PAGE = 2  # don't spend the context budget on several chunks from the same page
-
-REWRITE_PROMPT = """Rewrite the user's latest message as a standalone medical search query.
-
-Resolve pronouns and references ("it", "that condition", "the second one") using the conversation.
-Keep the user's clinical terms. Reply with the query only, no explanation, no quotes."""
-
 
 @dataclass
 class Retrieved:
@@ -42,16 +35,21 @@ def reranker() -> CrossEncoder:
     return CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2", max_length=512)
 
 
-def rewrite(question: str, history: Sequence[tuple[str, str]] = ()) -> str:
-    """Turn a follow-up into a searchable query. Without history there is nothing to resolve."""
-    if not history:
-        return question
-    recent = "\n".join(f"{role}: {content}" for role, content in history[-4:])
-    reply = chat_model(REWRITE_MODEL, max_tokens=120).invoke(
-        [("system", REWRITE_PROMPT), ("user", f"Conversation:\n{recent}\n\nLatest message: {question}")]
-    )
-    rewritten = (reply.content or "").strip()
-    return rewritten or question  # a failed rewrite must never lose the question
+def search_query(question: str, history: Sequence[tuple[str, str]] = ()) -> str:
+    """Build the query to search with: the previous question carries the topic a follow-up leaves out.
+
+    "How do I prevent them?" on its own retrieves nothing; prefixed with "What causes a bedsore?" it
+    retrieves the right pages. Measured on the follow-up set (n=8):
+
+        raw question only                  hit@3 50%
+        previous question + question       hit@3 88%   <- this, no model, ~350 ms
+        LLM rewrite with a small model     hit@3 75%   ~1,300 ms
+
+    The enriched query is used for reranking too: scoring chunks against the bare pronoun question
+    dropped it back to 50%.
+    """
+    previous = next((content for role, content in reversed(list(history)) if role == "user"), "")
+    return f"{previous} {question}".strip()
 
 
 def select(chunks: list[dict], scores: list[float]) -> tuple[list[dict], list[float]]:
@@ -71,7 +69,7 @@ def select(chunks: list[dict], scores: list[float]) -> tuple[list[dict], list[fl
 
 def retrieve(question: str, history: Sequence[tuple[str, str]] = ()) -> Retrieved:
     """Full query pipeline. Returns empty chunks when nothing is relevant enough to answer from."""
-    query = rewrite(question, history)
+    query = search_query(question, history)
     candidates = index.search(query, limit=CANDIDATE_POOL, candidates=CANDIDATE_POOL // 2)
     if not candidates:
         return Retrieved(query=query)

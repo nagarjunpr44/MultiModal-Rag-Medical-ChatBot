@@ -10,7 +10,6 @@ from langchain_groq import ChatGroq
 from app.core.config import settings
 
 ANSWER_MODEL = "qwen/qwen3.8-27b"  # vision-capable; qwen3.6 was retired
-REWRITE_MODEL = "openai/gpt-oss-20b"  # small and fast: query rewriting is a mechanical task
 ANSWER_MAX_TOKENS = 1024  # longest stored answer is ~900 tokens; the limiter counts requested tokens up front
 
 

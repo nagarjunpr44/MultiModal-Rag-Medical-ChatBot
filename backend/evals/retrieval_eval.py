@@ -149,11 +149,11 @@ def main():
     for item in items:
         if item["type"] == "safety":  # no retrieval labels; judged on generated answers in Phase 4
             continue
-        # Follow-ups are searched with the rewritten query, exactly as the app does (Phase 2.1)
-        from app.rag.retrieve import rewrite
+        # Follow-ups carry their previous question into the query, exactly as the app does (Phase 2.1)
+        from app.rag.retrieve import search_query
 
         history = [(turn["role"], turn["content"]) for turn in item.get("history", [])]
-        stages = system.run(rewrite(item["question"], history))
+        stages = system.run(search_query(item["question"], history))
         gold = {(g["source"], g["page"]) for g in item.get("gold", [])}
         records.append({
             "id": item["id"],
@@ -179,7 +179,7 @@ def main():
               f"Collection: {system.index.COLLECTION} · Golden files: {', '.join(str(p) for p in args.golden)}"]
 
     # Retrieval quality on questions that have gold pages
-    for title, types in [("answerable + follow_up", RETRIEVAL_TYPES), ("follow_up only (rewritten queries)", ("follow_up",))]:
+    for title, types in [("answerable + follow_up", RETRIEVAL_TYPES), ("follow_up only (query carries the previous question)", ("follow_up",))]:
         subset = [r for r in records if r["type"] in types]
         if subset:
             report += [f"\n## Retrieval: {title} (n={len(subset)})", retrieval_table(subset, stage_names)]
