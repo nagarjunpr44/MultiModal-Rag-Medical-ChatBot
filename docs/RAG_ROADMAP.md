@@ -6,8 +6,8 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 1 essentially done (hit@3 76% → 83%, ceiling 80% → 96%, app switched over). Left: 1.6 embedder bake-off and 1.10 legacy cleanup.
-**Next step:** 1.6 bake-off (Qwen3-Embedding-0.6B / hosted API / MedEmbed vs bge-small, each a new collection + alias swap), then Phase 2 retrieval work — where query rewriting should lift the 50% follow-up score.
+**Current phase:** Phase 1 **done** and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
+**Next step:** Phase 2, starting with **2.3 the reranker bake-off** — it is now the limiting stage (pool 96%, top-3 83%) — then 2.1 query rewriting for the 50% follow-ups.
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -277,7 +277,19 @@ Model serving: embedder + reranker (TEI container or hosted API) · LLM: Groq (v
   - Tables become their own markdown chunks, never split.
   - Drop noise: tiny chunks, repeated headers/footers, index, table of contents, and the OpenStax end-of-chapter sections **Key Terms, Chapter Review, Interactive Link Questions, Review Questions, Critical Thinking Questions**. The glossary layout scrambles in every parser (verified with Docling and PyMuPDF on p.258), and question lists ask without answering. Their content is defined in the chapter body anyway.
 - [x] **1.5 Incremental indexing** (below): skip unchanged files, embed only new chunk IDs, delete vanished IDs **after** upserting. `PIPELINE_VERSION` forces a re-chunk from the cache.
-- [ ] **1.6 Embedder bake-off** (one experimental collection per candidate, Phase 0 eval on dense-only + hybrid):
+- [x] **1.6 Embedder bake-off done → MedEmbed promoted.** Candidates were built as separate collections from the parse cache (~80 s each) and the winner promoted by alias swap; losers deleted.
+
+  | model | dense hit@3 | dense hit@10 | pool | rerank hit@3 | follow-up hit@3 | query p50 |
+  |---|---|---|---|---|---|---|
+  | bge-small-en-v1.5 | 74% | 87% | 96% | 83% | 50% | 31 ms |
+  | **MedEmbed-small-v0.1 (promoted)** | **78%** | **91%** | 96% | 83% | 50% | 35 ms |
+  | OpenAI text-embedding-3-small | 87% | 96% | 98% | 85% | 62% | 215 ms |
+
+  - **OpenAI has the best recall**, but costs ~180 ms per query, money per call, and sends chunks off-box. MedEmbed is free, local, medical-tuned and equal after reranking. Revisit if Phase 2's reranker makes the recall gap matter.
+  - **Bug found and fixed:** the eval queried the *alias*, so each candidate was scored against whatever collection the alias pointed at. MedEmbed's first (invalid) result of 85% came from searching bge-small's vectors with MedEmbed's queries. `search()` now takes an explicit `collection`.
+  - **Key finding: the reranker is now the bottleneck.** The pool holds a correct page 96–98% of the time, but only 83–85% survives into the top 3. Phase 2.3 (reranker bake-off) is where the next gain is, not a bigger embedder.
+  - Qwen3-Embedding-0.6B was skipped for now: slow on CPU, and the embedder is no longer the limiting stage.
+- [ ] *(skipped candidates, for reference)*
   - [ ] OpenCLIP (baseline row)
   - [ ] **Qwen3-Embedding-0.6B** (expected winner: 32k context, instruction-aware queries `Instruct: …\nQuery: …`, Matryoshka dimensions)
   - [ ] Hosted: `text-embedding-3-small` (OpenAI key available) or `voyage-4-lite`
