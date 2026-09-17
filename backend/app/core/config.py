@@ -39,17 +39,9 @@ class Settings(BaseSettings):
         return self.DATA_DIR / "images"
 
     @property
-    def corpus_path(self) -> Path:
-        return self.DATA_DIR / "corpus.json"
-
-    @property
     def parsed_dir(self) -> Path:
         # Docling output cached by file hash, so re-chunking never re-parses a PDF
         return self.DATA_DIR / "parsed"
-
-    @property
-    def chroma_dir(self) -> Path:
-        return self.DATA_DIR / "chroma"
 
     @property
     def database_url(self) -> str:

@@ -28,61 +28,10 @@ def ms_since(start: float) -> float:
     return round((time.perf_counter() - start) * 1000, 1)
 
 
-def page_key(meta: dict) -> set:
-    """The (file, page) pairs a legacy chunk covers. Legacy pages are 0-indexed."""
-    return {(Path(meta["source"]).name, meta["page"] + 1)}
-
-
-class BaselineSystem:
-    """Chroma (OpenCLIP) + in-memory BM25 + MiniLM reranker, mirroring RAGService._retrieve_and_rerank.
-    Replaced by a Qdrant-backed system in Roadmap Phase 1."""
-
-    def __init__(self):
-        from app.services.rag_service import rag_service  # heavy import: loads OpenCLIP, Chroma, BM25, CrossEncoder
-
-        self.collection = rag_service.collection
-        self.bm25 = rag_service.bm25_retriever
-        self.reranker = rag_service.reranker
-        # Legacy corpus.json entries are bare strings with no page, so map chunk text -> page via Chroma's rows
-        rows = self.collection.get(include=["documents", "metadatas"])
-        self.page_of = {doc: page_key(meta) for doc, meta in zip(rows["documents"], rows["metadatas"]) if doc}
-
-    def run(self, question: str) -> dict:
-        stages = {}
-
-        # Dense: OpenCLIP embedding search in Chroma (image rows have no document text, so they're skipped)
-        t = time.perf_counter()
-        res = self.collection.query(query_texts=[question], n_results=CANDIDATES_PER_RETRIEVER, include=["documents", "metadatas"])
-        dense = [(doc, page_key(meta)) for doc, meta in zip(res["documents"][0], res["metadatas"][0]) if doc]
-        stages["dense"] = {"pages": [p for _, p in dense], "ms": ms_since(t)}
-
-        # Sparse: BM25 over corpus.json
-        t = time.perf_counter()
-        self.bm25.k = CANDIDATES_PER_RETRIEVER
-        sparse = [(d.page_content, self.page_of.get(d.page_content)) for d in self.bm25.invoke(question)]
-        stages["bm25"] = {"pages": [p for _, p in sparse], "ms": ms_since(t)}
-
-        # Candidate pool: union deduped by text, like the app. Its order is arbitrary, so only hit@any means something
-        pool = list(dict(dense + sparse).items())
-        stages["pool"] = {"pages": [p for _, p in pool], "ms": 0.0}
-
-        # Rerank the pool with the cross-encoder
-        t = time.perf_counter()
-        scores = self.reranker.predict([[question, text] for text, _ in pool]) if pool else []
-        ranked = sorted(zip(scores, pool), key=lambda x: x[0], reverse=True)
-        stages["rerank"] = {
-            "pages": [page for _, (_, page) in ranked],
-            "texts": [text for _, (text, _) in ranked],  # kept for --show-misses label review
-            "ms": ms_since(t),
-            "top_score": float(ranked[0][0]) if ranked else None,
-        }
-        return stages
-
-
 class QdrantSystem:
-    """Phase 1 system: Qdrant hybrid (dense + server-side BM25, fused by RRF) + the same MiniLM reranker.
+    """Qdrant hybrid (dense + server-side BM25, fused by RRF) + a MiniLM cross-encoder reranker.
 
-    Candidate counts match BaselineSystem so the comparison isolates the index change, not the funnel width.
+    Candidate counts match what RAGService sends to the LLM, so eval numbers describe the real app.
     """
 
     name = "qdrant"
@@ -177,9 +126,7 @@ def retrieval_table(records: list[dict], stages: list[str]) -> str:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--golden", type=Path, nargs="+", default=[EVALS_DIR / "golden.jsonl"])
-    ap.add_argument("--system", choices=["baseline", "qdrant"], default="qdrant",
-                    help="baseline = legacy Chroma/CLIP + in-memory BM25; qdrant = Phase 1 hybrid index")
-    ap.add_argument("--label", default="baseline", help="name for the results file, e.g. baseline or qdrant-hybrid")
+    ap.add_argument("--label", default="qdrant-hybrid", help="name for the results file, e.g. qdrant-hybrid")
     ap.add_argument("--threshold", type=float, default=0.0, help="refuse when top rerank score <= this (the app's citation cutoff)")
     ap.add_argument("--show-misses", action="store_true",
                     help="print the top-3 reranked chunks for questions whose gold page isn't in the top 3. "
@@ -187,14 +134,14 @@ def main():
     args = ap.parse_args()
 
     items = load_golden(args.golden)
-    system = BaselineSystem() if args.system == "baseline" else QdrantSystem()
+    system = QdrantSystem()
     system.run("warm up")  # first query pays model warm-up; keep it out of the latency numbers
 
     records = []
     for item in items:
         if item["type"] == "safety":  # no retrieval labels; judged on generated answers in Phase 4
             continue
-        # Follow-ups are retrieved with the question alone: the baseline has no query rewriting yet
+        # Follow-ups are retrieved with the question alone; query rewriting arrives in Phase 2.1
         stages = system.run(item["question"])
         gold = {(g["source"], g["page"]) for g in item.get("gold", [])}
         records.append({
@@ -218,7 +165,7 @@ def main():
 
     stage_names = ["dense", "bm25", "pool", "rerank"]
     report = [f"# Retrieval eval: {args.label} ({date.today()})",
-              f"System: {args.system} · Golden files: {', '.join(str(p) for p in args.golden)}"]
+              f"Collection: {system.index.COLLECTION} · Golden files: {', '.join(str(p) for p in args.golden)}"]
 
     # Retrieval quality on questions that have gold pages
     for title, types in [("answerable + follow_up", RETRIEVAL_TYPES), ("follow_up only (no query rewriting yet)", ("follow_up",))]:
