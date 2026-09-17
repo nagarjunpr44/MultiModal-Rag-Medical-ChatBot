@@ -6,11 +6,11 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 2 mostly done (rewrite, top-5, calibrated gate, numbered sources, real citations). Left: 2.7b inspector, explicit token budget, parent expansion, payload filters.
+**Current phase:** Phase 3 (figures). Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
 **Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** finish Phase 2 (retrieval inspector, token budget, parent expansion, filters), then Phase 3 figures.
+**Next step:** figure questions in golden v2 (3.6) to decide whether caption-only indexing is enough, then user-image handling (3.5).
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -527,6 +527,16 @@ backend/app/rag/
 | CLIP in the same space as text (today) | Modality gap plus 77-token truncation. |
 
 ---
+
+
+- **2026-09-17: Phase 2 finished, Phase 3 figures landed.**
+  - **Retrieval inspector** (`scripts/inspect_query.py`): prints search → rerank → gate with scores for one question. This is the "why did it answer that?" tool.
+  - **Prompt token budget** enforced (3,500): lowest-ranked sources go first, then oldest turns.
+  - **Parent expansion deferred**, with a reason: hit@10 is already 100%, so the gain would be answer completeness, not retrieval. Revisit with the Phase 4 generation eval.
+  - **Figures (3.1–3.4):** 723 figures indexed from the parse cache in 58 s, content-addressed by image hash (157 MB, duplicates collapse). **Indexed by the book's own caption — no vision model**, following the rule that the free version gets measured first. They ride the same hybrid search and reranker; "which diagram shows the layers of the epidermis?" returns Figure 5.5 first, and the answer describes the actual image.
+  - The image is attached to the LLM **only when the top-scoring chunk is a figure** (1,794 of 3,500 prompt tokens), capped at one figure per answer. Cited figures render as thumbnails from a new `/figures` mount.
+  - Adding 723 figure chunks cost ~2 points of text hit@3 (89% → 87%); at top-5 it is 94% either way, and the figure cap makes no measurable difference — kept as cheap insurance.
+  - **3.2 VLM figure descriptions: not built.** Trigger: figure questions in golden v2 showing caption-only retrieval fails. ~723 Groq vision calls at 8k tokens/min would take hours, so it would run offline on another provider.
 
 ## Phase 4: Evals and tracing with LangSmith
 
