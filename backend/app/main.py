@@ -32,6 +32,10 @@ app.include_router(sessions.router, prefix="/api")
 # Serve source PDFs so citations can deep-link to a specific page (#page=N)
 app.mount("/documents", StaticFiles(directory=settings.raw_dir), name="documents")
 
+# Figures cropped at ingest, served by content hash so a cited figure can be shown next to the answer
+settings.figures_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/figures", StaticFiles(directory=settings.figures_dir), name="figures")
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "project": settings.PROJECT_NAME}

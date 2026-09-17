@@ -1,6 +1,8 @@
 export interface Citation {
   source: string;
   page: number;
+  /** Figure filename served from /figures, present when the cited source is a figure. */
+  image?: string;
 }
 
 export interface Message {

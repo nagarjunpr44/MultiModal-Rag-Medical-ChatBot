@@ -5,6 +5,7 @@ from typing import List, Optional
 class Citation(BaseModel):
     source: str = Field(..., description="Filename of the source PDF.")
     page: int = Field(..., description="1-indexed page number the answer was drawn from.")
+    image: Optional[str] = Field(None, description="Figure filename, served from /figures, when the source is a figure.")
 
 class ChatRequest(BaseModel):
     query: str = Field(..., description="The medical question or prompt from the user.")

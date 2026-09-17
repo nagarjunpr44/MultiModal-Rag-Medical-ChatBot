@@ -47,9 +47,17 @@ export function MessageBubble({ message: msg }: { message: Message }) {
                   href={`${DOCS_BASE_URL}/documents/${encodeURIComponent(c.source)}#page=${c.page}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-clinical-scrub/10 text-clinical-scrub hover:bg-clinical-scrub/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:hover:bg-emerald-400/20 transition-colors"
+                  className="flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-clinical-scrub/10 text-clinical-scrub hover:bg-clinical-scrub/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:hover:bg-emerald-400/20 transition-colors"
                   title={`Open ${c.source} at page ${c.page}`}
                 >
+                  {/* a cited figure shows its own thumbnail, so the reader sees what was used */}
+                  {c.image && (
+                    <img
+                      src={`${DOCS_BASE_URL}/figures/${c.image}`}
+                      alt=""
+                      className="w-8 h-8 rounded object-cover border border-clinical-rule dark:border-white/10"
+                    />
+                  )}
                   {c.source} · p.{c.page}
                 </a>
               ))}

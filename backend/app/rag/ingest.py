@@ -9,6 +9,7 @@ Four levels of "don't redo work":
 Chunk ids are uuid5(document_key, text), so an edit to page 40 leaves the other 5,000 chunks untouched.
 """
 import hashlib
+import io
 import re
 import uuid
 from pathlib import Path
@@ -25,7 +26,7 @@ from app.rag import index
 from app.rag.index import Chunk
 
 # Bump when chunking or filtering changes: forces a re-chunk, reusing the parse cache.
-PIPELINE_VERSION = 3
+PIPELINE_VERSION = 4  # 4: figures indexed by their captions
 # Bump when the Docling options below change: the cache key includes it, so stale parses are never reused.
 PARSE_VERSION = 1
 
@@ -35,6 +36,7 @@ PARSE_VERSION = 1
 TOKENIZER = "BAAI/bge-small-en-v1.5"
 MAX_CHUNK_TOKENS = 400
 MIN_CHUNK_CHARS = 120  # shorter chunks are page furniture, not content
+MIN_FIGURE_SIDE = 100  # px after Docling's 2x scale: smaller images are icons, rules and logos
 
 # Sections that scramble in every parser (two-column glossaries) or ask without answering.
 # Verified on A&P p.258: Docling and PyMuPDF both return terms and definitions unpaired.
@@ -105,6 +107,54 @@ def build_chunks(doc: DoclingDocument, document_key: str, source: str) -> list[C
     return chunks
 
 
+def build_figure_chunks(doc: DoclingDocument, document_key: str, source: str) -> list[Chunk]:
+    """Index each figure by the caption the book already gives it ("Figure 5.14 Eccrine Gland …").
+
+    Captions are free and written by the author. A vision model describing every figure would cost
+    hours of rate-limited calls, so that only happens if the eval shows captions aren't enough.
+    Figures without a caption are skipped: there would be nothing to match a question against.
+    """
+    settings.figures_dir.mkdir(parents=True, exist_ok=True)
+    chunks, seen = [], set()
+
+    for picture in doc.pictures:
+        caption = (picture.caption_text(doc) or "").strip()
+        if len(caption) < 20:  # decorative icons and unlabelled rules
+            continue
+        image = picture.get_image(doc)
+        if image is None or min(image.size) < MIN_FIGURE_SIDE:
+            continue
+
+        # Content address: identical images across pages collapse to one file
+        buffer = io.BytesIO()
+        image.convert("RGB").save(buffer, "PNG")
+        image_sha = hashlib.sha256(buffer.getvalue()).hexdigest()[:32]
+        if image_sha in seen:
+            continue
+        seen.add(image_sha)
+
+        image_path = settings.figures_dir / f"{image_sha}.png"
+        if not image_path.exists():
+            image_path.write_bytes(buffer.getvalue())
+
+        page = picture.prov[0].page_no if picture.prov else None
+        chunks.append(Chunk(
+            id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{document_key}:figure:{image_sha}")),
+            text=caption,
+            embed_text=f"Figure: {caption}",  # the word helps "which diagram shows…" style questions
+            payload={
+                "document_key": document_key,
+                "source": source,
+                "page_start": page,
+                "page_end": page,
+                "section_path": "Figure",
+                "chunk_type": "figure",
+                "image": f"{image_sha}.png",
+            },
+        ))
+    return chunks
+
+
 def ingest_file(path: Path, force: bool = False) -> dict:
     """Index one PDF. Returns a summary of what actually ran."""
     from app.db.database import SessionLocal
@@ -129,6 +179,8 @@ def ingest_file(path: Path, force: bool = False) -> dict:
 
         doc = parse(path, sha)
         chunks = build_chunks(doc, document_key, path.name)
+        figures = build_figure_chunks(doc, document_key, path.name)
+        chunks += figures
 
         # Only embed ids that aren't indexed yet; drop ids that no longer exist
         old_ids = index.existing_ids(document_key)
@@ -148,7 +200,8 @@ def ingest_file(path: Path, force: bool = False) -> dict:
         db.merge(record)
         db.commit()
         return {"document": document_key, "status": "indexed", "pages": record.page_count,
-                "chunks": len(chunks), "embedded": len(new_chunks), "deleted": len(stale_ids)}
+                "chunks": len(chunks), "figures": len(figures),
+                "embedded": len(new_chunks), "deleted": len(stale_ids)}
     except Exception as exc:
         db.rollback()
         record = db.get(Document, document_key)

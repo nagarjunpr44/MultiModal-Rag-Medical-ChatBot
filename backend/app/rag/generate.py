@@ -11,6 +11,7 @@ from typing import Iterator, Sequence
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
+from app.core.config import settings
 from app.rag.llm import ANSWER_MAX_TOKENS, ANSWER_MODEL, chat_model
 from app.rag.retrieve import Retrieved
 
@@ -62,13 +63,29 @@ def _strip_disclaimer(text: str) -> str:
     return text.split("\n---\n")[0].strip()
 
 
-def _fit_budget(chunks: list[dict], history: list[tuple[str, str]], question: str) -> tuple[list[dict], list[tuple[str, str]]]:
+IMAGE_TOKENS = 1794  # measured on Groq: fixed per image, regardless of its size
+
+
+def figure_to_attach(chunks: list[dict]) -> dict | None:
+    """Send the picture itself only when the question is really about a figure.
+
+    An image costs ~1,794 input tokens out of a 3,500-token budget, so it is worth it only when the
+    best-scoring chunk IS the figure. Otherwise its caption is cited as text and the image is skipped.
+    """
+    if not chunks or chunks[0].get("chunk_type") != "figure":
+        return None
+    path = settings.figures_dir / chunks[0].get("image", "")
+    return chunks[0] if path.is_file() else None
+
+
+def _fit_budget(chunks: list[dict], history: list[tuple[str, str]], question: str,
+                reserved: int = 0) -> tuple[list[dict], list[tuple[str, str]]]:
     """Trim to the prompt budget: lowest-ranked sources go first, then the oldest turns.
 
     Sources are ordered best-first, so dropping from the end costs the least. History goes only after
     sources, because a follow-up that loses its own context becomes unanswerable.
     """
-    fixed = _approx_tokens(SYSTEM_PROMPT) + _approx_tokens(question)
+    fixed = _approx_tokens(SYSTEM_PROMPT) + _approx_tokens(question) + reserved
     while chunks or history:
         used = fixed + _approx_tokens(_format_sources(chunks)) + sum(_approx_tokens(c) for _, c in history)
         if used <= MAX_PROMPT_TOKENS:
@@ -86,7 +103,9 @@ def build_messages(question: str, retrieved: Retrieved, history: Sequence[tuple[
                    user_image: str | None = None) -> list:
     recent = [(role, _strip_disclaimer(content) if role != "user" else content)
               for role, content in list(history)[-HISTORY_TURNS:]]
-    chunks, recent = _fit_budget(list(retrieved.chunks), recent, question)
+    figure = figure_to_attach(list(retrieved.chunks))
+    reserved = IMAGE_TOKENS * (bool(figure) + bool(user_image))
+    chunks, recent = _fit_budget(list(retrieved.chunks), recent, question, reserved)
 
     messages = [SystemMessage(content=SYSTEM_PROMPT)]
     for role, content in recent:
@@ -94,6 +113,9 @@ def build_messages(question: str, retrieved: Retrieved, history: Sequence[tuple[
 
     # Sources first, question last: the model reads the evidence before it starts composing
     parts = [{"type": "text", "text": f"<sources>\n{_format_sources(chunks)}\n</sources>\n\nQuestion: {question}"}]
+    if figure and figure in chunks:  # it may have been trimmed out by the budget
+        encoded = encode_image(settings.figures_dir / figure["image"])
+        parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{encoded}"}})
     if user_image:
         parts.append({"type": "image_url", "image_url": {"url": user_image}})
     messages.append(HumanMessage(content=parts))
@@ -117,11 +139,14 @@ def citations_from(answer: str, retrieved: Retrieved) -> list[dict]:
         if key in seen:
             continue
         seen.add(key)
-        citations.append({"source": chunk["source"], "page": chunk["page_start"]})
+        citation = {"source": chunk["source"], "page": chunk["page_start"]}
+        if chunk.get("chunk_type") == "figure" and chunk.get("image"):
+            citation["image"] = chunk["image"]  # the UI shows it as a thumbnail, served from /figures
+        citations.append(citation)
     return citations
 
 
-def encode_image(image_path: str) -> str:
+def encode_image(image_path) -> str:
     with open(image_path, "rb") as image_file:
         return base64.b64encode(image_file.read()).decode("utf-8")
 

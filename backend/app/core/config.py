@@ -54,6 +54,11 @@ class Settings(BaseSettings):
         return self.DATA_DIR / "parsed"
 
     @property
+    def figures_dir(self) -> Path:
+        # Figures cropped by Docling, named by image hash: the same logo on 500 pages is stored once
+        return self.DATA_DIR / "figures"
+
+    @property
     def database_url(self) -> str:
         return f"sqlite:///{self.DATA_DIR / 'medibot.db'}"
 

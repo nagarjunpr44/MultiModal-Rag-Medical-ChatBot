@@ -16,6 +16,7 @@ CANDIDATE_POOL = 30  # what the reranker scores; a correct page is in this pool 
 TOP_K = 5  # what reaches the LLM: top-5 holds a correct page for 94% of questions, top-3 only 83%
 MIN_SCORE = -1.0  # calibrated: keeps 93% of answerable questions, refuses 90% of off-topic/not-in-corpus
 MAX_PER_PAGE = 2  # don't spend the context budget on several chunks from the same page
+MAX_FIGURES = 1  # figure captions are short; several would crowd out the prose that answers the question
 
 @dataclass
 class Retrieved:
@@ -54,10 +55,14 @@ def search_query(question: str, history: Sequence[tuple[str, str]] = ()) -> str:
 
 def select(chunks: list[dict], scores: list[float]) -> tuple[list[dict], list[float]]:
     """Keep what cleared the gate, at most TOP_K, at most MAX_PER_PAGE chunks from any one page."""
-    kept_chunks, kept_scores, per_page = [], [], {}
+    kept_chunks, kept_scores, per_page, figures = [], [], {}, 0
     for chunk, score in zip(chunks, scores):
         if score <= MIN_SCORE or len(kept_chunks) >= TOP_K:
             break  # scores are descending, so the first failure ends the list
+        if chunk.get("chunk_type") == "figure":
+            if figures >= MAX_FIGURES:
+                continue
+            figures += 1
         page_key = (chunk.get("source"), chunk.get("page_start"))
         if per_page.get(page_key, 0) >= MAX_PER_PAGE:
             continue
