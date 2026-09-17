@@ -26,11 +26,13 @@ class Settings(BaseSettings):
 
     # Embedding model. Overridable by env so a bake-off is one command per candidate: each tag gets its own
     # collection, and the winner is promoted by moving the alias (index.promote).
+    # Bake-off winner (2026-09-17): MedEmbed beat bge-small on dense recall at the same size and speed,
+    # and beat hosted OpenAI 3-small once latency is counted (35ms vs 215ms per query).
     EMBED_PROVIDER: str = "sentence-transformers"  # or "openai"
-    EMBED_MODEL: str = "BAAI/bge-small-en-v1.5"
-    EMBED_TAG: str = "bge-small-v1"
+    EMBED_MODEL: str = "abhinand/MedEmbed-small-v0.1"
+    EMBED_TAG: str = "medembed-small-v1"
     EMBED_DIM: int = 384
-    EMBED_QUERY_PREFIX: str = "Represent this sentence for searching relevant passages: "
+    EMBED_QUERY_PREFIX: str = ""  # MedEmbed needs no query instruction; bge-style models do
 
     # All runtime state (SQLite, Chroma, uploaded PDFs, extracted images, BM25 corpus) lives here.
     DATA_DIR: Path = BACKEND_DIR / "data"

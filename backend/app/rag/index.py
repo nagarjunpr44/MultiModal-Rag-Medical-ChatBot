@@ -127,10 +127,15 @@ def delete(ids: Iterable[str]) -> int:
     return len(ids)
 
 
-def search(query: str, limit: int = 50, candidates: int = 50, filters: models.Filter | None = None) -> list[models.ScoredPoint]:
-    """Hybrid search: dense and BM25 run as prefetches, fused by rank (not score, which isn't comparable)."""
+def search(query: str, limit: int = 50, candidates: int = 50, filters: models.Filter | None = None,
+           collection: str | None = None) -> list[models.ScoredPoint]:
+    """Hybrid search: dense and BM25 run as prefetches, fused by rank (not score, which isn't comparable).
+
+    Defaults to the alias (what the app serves). A bake-off passes `collection=COLLECTION` to query the
+    candidate it just built, instead of whatever the alias currently points at.
+    """
     result = client().query_points(
-        ALIAS,
+        collection or ALIAS,
         prefetch=[
             models.Prefetch(query=embed([query], is_query=True)[0], using="dense", limit=candidates, filter=filters),
             models.Prefetch(query=models.Document(text=query, model="qdrant/bm25"), using="bm25", limit=candidates, filter=filters),

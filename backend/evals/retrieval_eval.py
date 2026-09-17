@@ -59,8 +59,10 @@ class QdrantSystem:
 
         query = (self.index.embed([question], is_query=True)[0] if using == "dense"
                  else models.Document(text=question, model="qdrant/bm25"))
+        # Query the collection for the configured model, not the alias: during a bake-off the alias still
+        # points at the model currently in production.
         return self.index.client().query_points(
-            self.index.ALIAS, query=query, using=using, limit=CANDIDATES_PER_RETRIEVER, with_payload=True
+            self.index.COLLECTION, query=query, using=using, limit=CANDIDATES_PER_RETRIEVER, with_payload=True
         ).points
 
     def run(self, question: str) -> dict:
@@ -72,7 +74,8 @@ class QdrantSystem:
 
         # Fused pool: one call, both arms, RRF inside Qdrant
         t = time.perf_counter()
-        pool = self.index.search(question, limit=CANDIDATES_PER_RETRIEVER * 2, candidates=CANDIDATES_PER_RETRIEVER)
+        pool = self.index.search(question, limit=CANDIDATES_PER_RETRIEVER * 2,
+                                 candidates=CANDIDATES_PER_RETRIEVER, collection=self.index.COLLECTION)
         stages["pool"] = {"pages": [self._pages(p) for p in pool], "ms": ms_since(t)}
 
         t = time.perf_counter()
