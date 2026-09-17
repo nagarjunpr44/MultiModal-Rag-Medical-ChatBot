@@ -16,14 +16,8 @@ from sentence_transformers import SentenceTransformer
 
 from app.core.config import settings
 
-EMBED_MODEL = "BAAI/bge-small-en-v1.5"
-EMBED_DIM = 384
-EMBED_TAG = "bge-small-v1"  # part of the collection name: a model swap can't silently mix vector spaces
-# bge models are trained with this instruction on the query side only
-QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
-
 ALIAS = "medibot_chunks"  # what the app queries
-COLLECTION = f"{ALIAS}_{EMBED_TAG}"  # what actually stores the data
+COLLECTION = f"{ALIAS}_{settings.EMBED_TAG}"  # per-model storage: a model swap can't silently mix vector spaces
 BATCH = 128
 
 
@@ -43,11 +37,19 @@ def client() -> QdrantClient:
 
 @cache
 def encoder() -> SentenceTransformer:
-    return SentenceTransformer(EMBED_MODEL)
+    return SentenceTransformer(settings.EMBED_MODEL)
 
 
 def embed(texts: list[str], is_query: bool = False) -> list[list[float]]:
-    prepared = [QUERY_PREFIX + t for t in texts] if is_query else texts
+    """Embed with the configured model. Some models (bge, Qwen3) want an instruction on queries only."""
+    prepared = [settings.EMBED_QUERY_PREFIX + t for t in texts] if is_query else texts
+
+    if settings.EMBED_PROVIDER == "openai":
+        from openai import OpenAI
+
+        response = OpenAI(api_key=settings.OPENAI_API_KEY).embeddings.create(model=settings.EMBED_MODEL, input=prepared)
+        return [d.embedding for d in response.data]
+
     # normalized vectors so cosine distance behaves
     return encoder().encode(prepared, normalize_embeddings=True, batch_size=32).tolist()
 
@@ -58,16 +60,26 @@ def ensure_collection() -> None:
         return
     client().create_collection(
         collection_name=COLLECTION,
-        vectors_config={"dense": models.VectorParams(size=EMBED_DIM, distance=models.Distance.COSINE)},
+        vectors_config={"dense": models.VectorParams(size=settings.EMBED_DIM, distance=models.Distance.COSINE)},
         # IDF modifier: Qdrant tracks corpus term frequencies, so BM25 scoring stays correct as documents are added
         sparse_vectors_config={"bm25": models.SparseVectorParams(modifier=models.Modifier.IDF)},
     )
     # Indexed payload fields can be filtered on cheaply (per document, and text vs table vs figure)
     for field_name in ("document_key", "chunk_type"):
         client().create_payload_index(COLLECTION, field_name, models.PayloadSchemaType.KEYWORD)
+    if not client().get_collection_aliases(COLLECTION).aliases and not _alias_target():
+        promote(COLLECTION)  # first collection ever: nothing is serving traffic yet
+
+
+def _alias_target() -> str | None:
+    return next((a.collection_name for a in client().get_aliases().aliases if a.alias_name == ALIAS), None)
+
+
+def promote(collection: str = COLLECTION) -> None:
+    """Point the app at a collection. Atomic, so a half-built index is never served (blue/green swap)."""
     client().update_collection_aliases(
         change_aliases_operations=[
-            models.CreateAliasOperation(create_alias=models.CreateAlias(collection_name=COLLECTION, alias_name=ALIAS))
+            models.CreateAliasOperation(create_alias=models.CreateAlias(collection_name=collection, alias_name=ALIAS))
         ]
     )
 

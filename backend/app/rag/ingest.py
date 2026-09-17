@@ -29,7 +29,10 @@ PIPELINE_VERSION = 3
 # Bump when the Docling options below change: the cache key includes it, so stale parses are never reused.
 PARSE_VERSION = 1
 
-TOKENIZER = "BAAI/bge-small-en-v1.5"  # chunk sizing must match the embedding model's window
+# Chunk sizing tokenizer, deliberately NOT settings.EMBED_MODEL: keeping it fixed means every embedding
+# candidate sees identical chunks (same ids), so a bake-off compares models, not chunk boundaries.
+# 400 tokens fits the smallest candidate window (512).
+TOKENIZER = "BAAI/bge-small-en-v1.5"
 MAX_CHUNK_TOKENS = 400
 MIN_CHUNK_CHARS = 120  # shorter chunks are page furniture, not content
 

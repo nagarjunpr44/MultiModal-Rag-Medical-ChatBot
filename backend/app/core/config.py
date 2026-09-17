@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     # Anonymous uploads write straight into the prompt's knowledge base; keep off until auth exists (Phase 5)
     ALLOW_UPLOADS: bool = False
 
+    # Embedding model. Overridable by env so a bake-off is one command per candidate: each tag gets its own
+    # collection, and the winner is promoted by moving the alias (index.promote).
+    EMBED_PROVIDER: str = "sentence-transformers"  # or "openai"
+    EMBED_MODEL: str = "BAAI/bge-small-en-v1.5"
+    EMBED_TAG: str = "bge-small-v1"
+    EMBED_DIM: int = 384
+    EMBED_QUERY_PREFIX: str = "Represent this sentence for searching relevant passages: "
+
     # All runtime state (SQLite, Chroma, uploaded PDFs, extracted images, BM25 corpus) lives here.
     DATA_DIR: Path = BACKEND_DIR / "data"
 
