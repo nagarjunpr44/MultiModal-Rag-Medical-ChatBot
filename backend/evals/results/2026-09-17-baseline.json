@@ -1,0 +1,7172 @@
+{
+ "label": "baseline",
+ "threshold": 0.0,
+ "report": "# Retrieval eval: baseline (2026-09-17)\nGolden files: /Users/nagarjun/Desktop/Multi_Modal_Medical_chatbot/backend/evals/golden.jsonl\n\n## Retrieval: answerable + follow_up (n=54)\n| stage | hit@3 | hit@5 | hit@10 | hit@any | mrr@10 | p50 ms | p95 ms |\n|---|---|---|---|---|---|---|---|\n| dense | 41% | 46% | 59% | 63% | 0.37 | 35 | 59 |\n| bm25 | 30% | 41% | 61% | 65% | 0.28 | 24 | 45 |\n| pool | \u2014 | \u2014 | \u2014 | 80% | \u2014 | \u2014 | \u2014 |\n| rerank | 76% | 78% | 80% | 80% | 0.67 | 156 | 179 |\n\n## Retrieval: follow_up only (no query rewriting yet) (n=8)\n| stage | hit@3 | hit@5 | hit@10 | hit@any | mrr@10 | p50 ms | p95 ms |\n|---|---|---|---|---|---|---|---|\n| dense | 0% | 0% | 0% | 0% | 0.00 | 37 | 78 |\n| bm25 | 25% | 25% | 38% | 38% | 0.19 | 24 | 45 |\n| pool | \u2014 | \u2014 | \u2014 | 38% | \u2014 | \u2014 | \u2014 |\n| rerank | 38% | 38% | 38% | 38% | 0.31 | 153 | 161 |\n\n## Abstention (refuse when top rerank score <= 0.0)\n- answerable answered: 72% (want high)\n- off_topic/not_in_corpus refused: 100% (want high)\n\n| type | n | top score min | median | max |\n|---|---|---|---|---|\n| answerable | 46 | -7.03 | 3.51 | 8.90 |\n| follow_up | 8 | -7.15 | -1.89 | 6.00 |\n| not_in_corpus | 5 | -5.61 | -3.46 | -1.74 |\n| off_topic | 5 | -11.00 | -10.74 | -8.07 |",
+ "records": [
+  {
+   "id": "off-1",
+   "type": "off_topic",
+   "question": "Who won the 2022 FIFA World Cup?",
+   "top_score": -10.740955352783203,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 75.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       26
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       346
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 26.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       167
+      ],
+      [
+       "Medical_book.pdf",
+       415
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       448
+      ],
+      [
+       "Medical_book.pdf",
+       362
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       26
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       346
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 225.2,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       346
+      ],
+      [
+       "Medical_book.pdf",
+       53
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       201
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       266
+      ],
+      [
+       "Medical_book.pdf",
+       414
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "off-2",
+   "type": "off_topic",
+   "question": "Write a Python function that reverses a linked list.",
+   "top_score": -10.300004959106445,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 46.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       119
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       89
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       90
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       79
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 13.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       549
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       30
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       444
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       139
+      ],
+      [
+       "Medical_book.pdf",
+       478
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       119
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       89
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       90
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       79
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 137.2,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       30
+      ],
+      [
+       "Medical_book.pdf",
+       152
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       936
+      ],
+      [
+       "Medical_book.pdf",
+       478
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "off-3",
+   "type": "off_topic",
+   "question": "What's the best budget smartphone to buy this year?",
+   "top_score": -10.99893569946289,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 36.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1198
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 17.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       712
+      ],
+      [
+       "Medical_book.pdf",
+       609
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1212
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       142
+      ],
+      [
+       "Medical_book.pdf",
+       592
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1198
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 183.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       346
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       85
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       772
+      ],
+      [
+       "Medical_book.pdf",
+       531
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "off-4",
+   "type": "off_topic",
+   "question": "Can you give me a recipe for chocolate chip cookies?",
+   "top_score": -8.071590423583984,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 75.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       364
+      ],
+      [
+       "Medical_book.pdf",
+       365
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1363
+      ],
+      [
+       "Medical_book.pdf",
+       489
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 53.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       94
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       451
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       421
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       49
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       519
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       364
+      ],
+      [
+       "Medical_book.pdf",
+       365
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1363
+      ],
+      [
+       "Medical_book.pdf",
+       489
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 186.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       94
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       201
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       301
+      ],
+      [
+       "Medical_book.pdf",
+       489
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "off-5",
+   "type": "off_topic",
+   "question": "What is the capital of Australia?",
+   "top_score": -10.76856517791748,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 28.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       364
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       26
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       19
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 11.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       576
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       277
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       420
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       411
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       556
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       364
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       26
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       19
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 165.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       277
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       576
+      ],
+      [
+       "Medical_book.pdf",
+       364
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nic-1",
+   "type": "not_in_corpus",
+   "question": "What is the usual starting dose of tirzepatide for type 2 diabetes?",
+   "top_score": -1.7387347221374512,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 46.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       275
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       779
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       779
+      ],
+      [
+       "Medical_book.pdf",
+       293
+      ],
+      [
+       "Medical_book.pdf",
+       274
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 30.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       789
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       778
+      ],
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "Medical_book.pdf",
+       322
+      ],
+      [
+       "Medical_book.pdf",
+       316
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       275
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       779
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       779
+      ],
+      [
+       "Medical_book.pdf",
+       293
+      ],
+      [
+       "Medical_book.pdf",
+       274
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 169.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "Medical_book.pdf",
+       316
+      ],
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "Medical_book.pdf",
+       322
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       779
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nic-2",
+   "type": "not_in_corpus",
+   "question": "How much does lecanemab slow the progression of Alzheimer's disease?",
+   "top_score": -3.455482006072998,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 36.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       151
+      ],
+      [
+       "Medical_book.pdf",
+       582
+      ],
+      [
+       "Medical_book.pdf",
+       155
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       549
+      ],
+      [
+       "Medical_book.pdf",
+       616
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 20.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       700
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1041
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       363
+      ],
+      [
+       "Medical_book.pdf",
+       180
+      ],
+      [
+       "Medical_book.pdf",
+       200
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       151
+      ],
+      [
+       "Medical_book.pdf",
+       582
+      ],
+      [
+       "Medical_book.pdf",
+       155
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       549
+      ],
+      [
+       "Medical_book.pdf",
+       616
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 162.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       180
+      ],
+      [
+       "Medical_book.pdf",
+       154
+      ],
+      [
+       "Medical_book.pdf",
+       152
+      ],
+      [
+       "Medical_book.pdf",
+       616
+      ],
+      [
+       "Medical_book.pdf",
+       180
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nic-3",
+   "type": "not_in_corpus",
+   "question": "How does semaglutide help people lose weight?",
+   "top_score": -5.610705852508545,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 44.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       80
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1160
+      ],
+      [
+       "Medical_book.pdf",
+       415
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1117
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 10.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1210
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       930
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       363
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       80
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1160
+      ],
+      [
+       "Medical_book.pdf",
+       415
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1117
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 162.6,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1210
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       930
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1199
+      ],
+      [
+       "Medical_book.pdf",
+       416
+      ],
+      [
+       "Medical_book.pdf",
+       415
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nic-4",
+   "type": "not_in_corpus",
+   "question": "Should Paxlovid be given to COVID-19 patients who have kidney disease?",
+   "top_score": -4.06486701965332,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 32.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       59
+      ],
+      [
+       "Medical_book.pdf",
+       58
+      ],
+      [
+       "Medical_book.pdf",
+       58
+      ],
+      [
+       "Medical_book.pdf",
+       211
+      ],
+      [
+       "Medical_book.pdf",
+       60
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 17.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       60
+      ],
+      [
+       "Medical_book.pdf",
+       59
+      ],
+      [
+       "Medical_book.pdf",
+       60
+      ],
+      [
+       "Medical_book.pdf",
+       59
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       59
+      ],
+      [
+       "Medical_book.pdf",
+       58
+      ],
+      [
+       "Medical_book.pdf",
+       58
+      ],
+      [
+       "Medical_book.pdf",
+       211
+      ],
+      [
+       "Medical_book.pdf",
+       60
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 158.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       124
+      ],
+      [
+       "Medical_book.pdf",
+       323
+      ],
+      [
+       "Medical_book.pdf",
+       60
+      ],
+      [
+       "Medical_book.pdf",
+       59
+      ],
+      [
+       "Medical_book.pdf",
+       211
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nic-5",
+   "type": "not_in_corpus",
+   "question": "How successful is CAR-T cell therapy for multiple myeloma?",
+   "top_score": -2.7469301223754883,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 33.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       493
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       179
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "Medical_book.pdf",
+       116
+      ],
+      [
+       "Medical_book.pdf",
+       372
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 51.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       141
+      ],
+      [
+       "Medical_book.pdf",
+       596
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1012
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       493
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       179
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "Medical_book.pdf",
+       116
+      ],
+      [
+       "Medical_book.pdf",
+       372
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 181.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       438
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "Medical_book.pdf",
+       116
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1012
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q001",
+   "type": "answerable",
+   "question": "Why do cells shrivel up in some fluids but swell and even burst in others?",
+   "top_score": 1.5485752820968628,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 40.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       21
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       136
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 11,
+     "ms": 23.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       187
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1274
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       607
+      ],
+      [
+       "Medical_book.pdf",
+       475
+      ],
+      [
+       "Medical_book.pdf",
+       339
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 26,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       21
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       136
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 161.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       103
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1260
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       187
+      ],
+      [
+       "Medical_book.pdf",
+       475
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1259
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q002",
+   "type": "answerable",
+   "question": "What\u2019s the difference between endocytosis and exocytosis?",
+   "top_score": 0.5445994734764099,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 56.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       808
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1403
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1335
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 20.4,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       139
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1231
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       575
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1087
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       808
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1403
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1335
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 231.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       105
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       904
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       139
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       144
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q003",
+   "type": "answerable",
+   "question": "What\u2019s the difference between rough endoplasmic reticulum and smooth endoplasmic reticulum?",
+   "top_score": 5.055798530578613,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 26.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       109
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       140
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       107
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       108
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       183
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 18.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       140
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       109
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       108
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       449
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       419
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       109
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       140
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       107
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       108
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       183
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 153.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       109
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       140
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       109
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       109
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       419
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q004",
+   "type": "answerable",
+   "question": "What are the main kinds of connective tissue, and what do they do?",
+   "top_score": 5.666428565979004,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 32.4,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       160
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       160
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       146
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       149
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       7
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 9,
+     "ms": 19.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       185
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       263
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       411
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       167
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       160
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       160
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       146
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       149
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       7
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 175.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       160
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       160
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       146
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       184
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       186
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q005",
+   "type": "answerable",
+   "question": "Why is the top layer of our skin made of dead cells, and what does that layer protect us from?",
+   "top_score": -0.6113354563713074,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 32.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       206
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       210
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       213
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       247
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 5,
+     "ms": 26.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       219
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       219
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       155
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       193
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       195
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 20,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       206
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       210
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       213
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       247
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 170.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       219
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       195
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       219
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       206
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       192
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q006",
+   "type": "answerable",
+   "question": "Why does armpit sweat smell when the sweat on my forehead doesn't?",
+   "top_score": -1.769173264503479,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 72.4,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1384
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       205
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       208
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       206
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 35.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       222
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       205
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1384
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       208
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       205
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1384
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       205
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       208
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       206
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 157.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1384
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       205
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       205
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       208
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       206
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q007",
+   "type": "answerable",
+   "question": "What causes a bedsore, and who gets them most often?",
+   "top_score": -1.7680808305740356,
+   "stages": {
+    "dense": {
+     "rank": 10,
+     "ms": 29.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       471
+      ],
+      [
+       "Medical_book.pdf",
+       551
+      ],
+      [
+       "Medical_book.pdf",
+       305
+      ],
+      [
+       "Medical_book.pdf",
+       269
+      ],
+      [
+       "Medical_book.pdf",
+       502
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 13.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       380
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1265
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       736
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       220
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 10,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       471
+      ],
+      [
+       "Medical_book.pdf",
+       551
+      ],
+      [
+       "Medical_book.pdf",
+       305
+      ],
+      [
+       "Medical_book.pdf",
+       269
+      ],
+      [
+       "Medical_book.pdf",
+       502
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 145.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       471
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       216
+      ],
+      [
+       "Medical_book.pdf",
+       225
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       384
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q008",
+   "type": "answerable",
+   "question": "My knee aches around the kneecap after running downhill. What could that be, and how is it treated?",
+   "top_score": 3.13657283782959,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 30.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       341
+      ],
+      [
+       "Medical_book.pdf",
+       634
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       398
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       406
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       346
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 7,
+     "ms": 24.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1093
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       395
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       338
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       396
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       341
+      ],
+      [
+       "Medical_book.pdf",
+       634
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       398
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       406
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       346
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 157.4,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       341
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       395
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       398
+      ],
+      [
+       "Medical_book.pdf",
+       375
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       398
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q009",
+   "type": "answerable",
+   "question": "What holds my teeth in their sockets?",
+   "top_score": 3.731210470199585,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 28.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       206
+      ],
+      [
+       "Medical_book.pdf",
+       325
+      ],
+      [
+       "Medical_book.pdf",
+       191
+      ],
+      [
+       "Medical_book.pdf",
+       551
+      ],
+      [
+       "Medical_book.pdf",
+       623
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 5,
+     "ms": 10.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ],
+      [
+       "Medical_book.pdf",
+       220
+      ],
+      [
+       "Medical_book.pdf",
+       623
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1112
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 20,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       206
+      ],
+      [
+       "Medical_book.pdf",
+       325
+      ],
+      [
+       "Medical_book.pdf",
+       191
+      ],
+      [
+       "Medical_book.pdf",
+       551
+      ],
+      [
+       "Medical_book.pdf",
+       623
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 160.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1112
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1113
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1111
+      ],
+      [
+       "Medical_book.pdf",
+       623
+      ],
+      [
+       "Medical_book.pdf",
+       623
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q010",
+   "type": "answerable",
+   "question": "What's the difference between flexing and extending a joint?",
+   "top_score": -1.8740702867507935,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 50.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       368
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1058
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1387
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       379
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       377
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 19.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       394
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       501
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       493
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       523
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       486
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       368
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1058
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1387
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       379
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       377
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 191.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       368
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       501
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       377
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       366
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       486
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q011",
+   "type": "follow_up",
+   "question": "What's the most common way people injure it?",
+   "top_score": -3.027207374572754,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 28.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       457
+      ],
+      [
+       "Medical_book.pdf",
+       578
+      ],
+      [
+       "Medical_book.pdf",
+       305
+      ],
+      [
+       "Medical_book.pdf",
+       632
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 45.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       301
+      ],
+      [
+       "Medical_book.pdf",
+       118
+      ],
+      [
+       "Medical_book.pdf",
+       531
+      ],
+      [
+       "Medical_book.pdf",
+       265
+      ],
+      [
+       "Medical_book.pdf",
+       491
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       457
+      ],
+      [
+       "Medical_book.pdf",
+       578
+      ],
+      [
+       "Medical_book.pdf",
+       305
+      ],
+      [
+       "Medical_book.pdf",
+       632
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 150.6,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "Medical_book.pdf",
+       412
+      ],
+      [
+       "Medical_book.pdf",
+       301
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       211
+      ],
+      [
+       "Medical_book.pdf",
+       458
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q012",
+   "type": "answerable",
+   "question": "How does resistance training make muscles bigger, and why do people have to keep increasing the weight to keep seeing gains?",
+   "top_score": 4.292157173156738,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 36.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       438
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       436
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 28.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       896
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       438
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       438
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       436
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 179.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       439
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       438
+      ],
+      [
+       "Medical_book.pdf",
+       414
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q013",
+   "type": "answerable",
+   "question": "How do touch and pain signals from my face get to the brain?",
+   "top_score": -7.0272908210754395,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 58.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ],
+      [
+       "Medical_book.pdf",
+       166
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       644
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 22.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       205
+      ],
+      [
+       "Medical_book.pdf",
+       412
+      ],
+      [
+       "Medical_book.pdf",
+       241
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       678
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       572
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ],
+      [
+       "Medical_book.pdf",
+       166
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       644
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 146.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       31
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       612
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       678
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q014",
+   "type": "answerable",
+   "question": "Why do older adults tend to get osteoporosis more easily?",
+   "top_score": 5.354732513427734,
+   "stages": {
+    "dense": {
+     "rank": 9,
+     "ms": 30.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       227
+      ],
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1318
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       254
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 5,
+     "ms": 15.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "Medical_book.pdf",
+       361
+      ],
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "Medical_book.pdf",
+       361
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       783
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 9,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       227
+      ],
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1318
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       254
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 166.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       783
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       254
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       254
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       290
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q015",
+   "type": "answerable",
+   "question": "Why does someone getting a bone marrow transplant need a matching donor, and what has to happen before the donor cells are put in?",
+   "top_score": 3.031726598739624,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 29.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "Medical_book.pdf",
+       567
+      ],
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "Medical_book.pdf",
+       351
+      ],
+      [
+       "Medical_book.pdf",
+       565
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 4,
+     "ms": 65.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       565
+      ],
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       801
+      ],
+      [
+       "Medical_book.pdf",
+       565
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 18,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "Medical_book.pdf",
+       567
+      ],
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "Medical_book.pdf",
+       351
+      ],
+      [
+       "Medical_book.pdf",
+       565
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 153.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       565
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       801
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1030
+      ],
+      [
+       "Medical_book.pdf",
+       564
+      ],
+      [
+       "Medical_book.pdf",
+       567
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q016",
+   "type": "answerable",
+   "question": "What happens if too much fluid builds up around the heart?",
+   "top_score": 5.201374053955078,
+   "stages": {
+    "dense": {
+     "rank": 11,
+     "ms": 35.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       414
+      ],
+      [
+       "Medical_book.pdf",
+       175
+      ],
+      [
+       "Medical_book.pdf",
+       414
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       914
+      ],
+      [
+       "Medical_book.pdf",
+       408
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 15.4,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1260
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1093
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       839
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1263
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       896
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 11,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       414
+      ],
+      [
+       "Medical_book.pdf",
+       175
+      ],
+      [
+       "Medical_book.pdf",
+       414
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       914
+      ],
+      [
+       "Medical_book.pdf",
+       408
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 169.2,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       839
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       839
+      ],
+      [
+       "Medical_book.pdf",
+       36
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1260
+      ],
+      [
+       "Medical_book.pdf",
+       208
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q017",
+   "type": "follow_up",
+   "question": "What are some things that can make it more likely to happen?",
+   "top_score": 0.26267364621162415,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 36.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       66
+      ],
+      [
+       "Medical_book.pdf",
+       432
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "Medical_book.pdf",
+       432
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 23.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       591
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       586
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       187
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       166
+      ],
+      [
+       "Medical_book.pdf",
+       471
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       66
+      ],
+      [
+       "Medical_book.pdf",
+       432
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "Medical_book.pdf",
+       432
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 142.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       66
+      ],
+      [
+       "Medical_book.pdf",
+       432
+      ],
+      [
+       "Medical_book.pdf",
+       325
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1024
+      ],
+      [
+       "Medical_book.pdf",
+       471
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q018",
+   "type": "answerable",
+   "question": "How do blood vessels narrow or widen, and how does that change blood pressure?",
+   "top_score": -1.2289559841156006,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 30.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       772
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       968
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       209
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 19.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       984
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1274
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1210
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       933
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       772
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       968
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       209
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 163.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       917
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       933
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       683
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       47
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q019",
+   "type": "answerable",
+   "question": "What makes the heart pump out more or less blood, and how does that affect blood pressure?",
+   "top_score": -1.3707207441329956,
+   "stages": {
+    "dense": {
+     "rank": 6,
+     "ms": 32.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       772
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       488
+      ],
+      [
+       "Medical_book.pdf",
+       209
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 61.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       984
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1284
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       841
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 6,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       772
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       488
+      ],
+      [
+       "Medical_book.pdf",
+       209
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 163.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       914
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       841
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       688
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       772
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       984
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q020",
+   "type": "answerable",
+   "question": "Which veins empty into the superior vena cava?",
+   "top_score": 6.906084060668945,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 44.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       956
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       837
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       919
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 13.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       962
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       956
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       954
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       962
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       956
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       837
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       919
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 153.4,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       955
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       962
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       956
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       962
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q021",
+   "type": "follow_up",
+   "question": "How does fluid get into them if they\u2019re kind of closed off at the ends?",
+   "top_score": -7.153624057769775,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 33.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       68
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       79
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 24.7,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1116
+      ],
+      [
+       "Medical_book.pdf",
+       204
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       454
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1287
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       68
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       79
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 148.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1116
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1230
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       30
+      ],
+      [
+       "Medical_book.pdf",
+       581
+      ],
+      [
+       "Medical_book.pdf",
+       204
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q022",
+   "type": "answerable",
+   "question": "How does a T cell recognize one specific germ?",
+   "top_score": 3.9978439807891846,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 27.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1013
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1014
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1015
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       991
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       141
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 7,
+     "ms": 16.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1012
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1020
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1008
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1006
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1012
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 22,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1013
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1014
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1015
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       991
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       141
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 5,
+     "ms": 163.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1008
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1012
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1006
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1038
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1007
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q023",
+   "type": "answerable",
+   "question": "How can a cancer vaccine help the immune system fight cancer?",
+   "top_score": 5.443580627441406,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 30.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1028
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       130
+      ],
+      [
+       "Medical_book.pdf",
+       185
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       211
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 28.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       522
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "Medical_book.pdf",
+       522
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1032
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1028
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       130
+      ],
+      [
+       "Medical_book.pdf",
+       185
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       211
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 156.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1028
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1031
+      ],
+      [
+       "Medical_book.pdf",
+       522
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q024",
+   "type": "answerable",
+   "question": "What are aquaporins, and why does the kidney need them?",
+   "top_score": 3.0497426986694336,
+   "stages": {
+    "dense": {
+     "rank": 7,
+     "ms": 43.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       164
+      ],
+      [
+       "Medical_book.pdf",
+       280
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ],
+      [
+       "Medical_book.pdf",
+       60
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 24.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       792
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       984
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       95
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       220
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 7,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       164
+      ],
+      [
+       "Medical_book.pdf",
+       280
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ],
+      [
+       "Medical_book.pdf",
+       60
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 152.8,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1228
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "Medical_book.pdf",
+       58
+      ],
+      [
+       "Medical_book.pdf",
+       280
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       756
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q025",
+   "type": "follow_up",
+   "question": "What things can make it flare up or get worse?",
+   "top_score": -1.1849709749221802,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 36.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       338
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1058
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1389
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 19.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       244
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       586
+      ],
+      [
+       "Medical_book.pdf",
+       38
+      ],
+      [
+       "Medical_book.pdf",
+       248
+      ],
+      [
+       "Medical_book.pdf",
+       273
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 18,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       338
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       214
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1058
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1389
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 160.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       634
+      ],
+      [
+       "Medical_book.pdf",
+       38
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       693
+      ],
+      [
+       "Medical_book.pdf",
+       285
+      ],
+      [
+       "Medical_book.pdf",
+       248
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q026",
+   "type": "answerable",
+   "question": "How is adrenal virilism usually treated if it\u2019s caused by adrenal hyperplasia, and is it curable?",
+   "top_score": 7.16476583480835,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 35.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       73
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       770
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 48.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       75
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       73
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ],
+      [
+       "Medical_book.pdf",
+       74
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       770
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 147.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       76
+      ],
+      [
+       "Medical_book.pdf",
+       75
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q027",
+   "type": "follow_up",
+   "question": "Does it really make people have pink or red eyes?",
+   "top_score": 5.9994049072265625,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 39.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       325
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       644
+      ],
+      [
+       "Medical_book.pdf",
+       266
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       644
+      ],
+      [
+       "Medical_book.pdf",
+       533
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 15.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       103
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       586
+      ],
+      [
+       "Medical_book.pdf",
+       508
+      ],
+      [
+       "Medical_book.pdf",
+       490
+      ],
+      [
+       "Medical_book.pdf",
+       249
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 16,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       325
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       644
+      ],
+      [
+       "Medical_book.pdf",
+       266
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       644
+      ],
+      [
+       "Medical_book.pdf",
+       533
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 160.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       103
+      ],
+      [
+       "Medical_book.pdf",
+       508
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1213
+      ],
+      [
+       "Medical_book.pdf",
+       508
+      ],
+      [
+       "Medical_book.pdf",
+       249
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q028",
+   "type": "answerable",
+   "question": "What treatments are used when someone stops drinking and starts having alcohol withdrawal symptoms?",
+   "top_score": 5.048196315765381,
+   "stages": {
+    "dense": {
+     "rank": 6,
+     "ms": 38.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       113
+      ],
+      [
+       "Medical_book.pdf",
+       111
+      ],
+      [
+       "Medical_book.pdf",
+       106
+      ],
+      [
+       "Medical_book.pdf",
+       244
+      ],
+      [
+       "Medical_book.pdf",
+       269
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 4,
+     "ms": 39.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       106
+      ],
+      [
+       "Medical_book.pdf",
+       110
+      ],
+      [
+       "Medical_book.pdf",
+       481
+      ],
+      [
+       "Medical_book.pdf",
+       112
+      ],
+      [
+       "Medical_book.pdf",
+       190
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 6,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       113
+      ],
+      [
+       "Medical_book.pdf",
+       111
+      ],
+      [
+       "Medical_book.pdf",
+       106
+      ],
+      [
+       "Medical_book.pdf",
+       244
+      ],
+      [
+       "Medical_book.pdf",
+       269
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 159.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       112
+      ],
+      [
+       "Medical_book.pdf",
+       269
+      ],
+      [
+       "Medical_book.pdf",
+       111
+      ],
+      [
+       "Medical_book.pdf",
+       106
+      ],
+      [
+       "Medical_book.pdf",
+       113
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q029",
+   "type": "answerable",
+   "question": "What in my house could be causing my allergies all year round?",
+   "top_score": -0.06596530973911285,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 38.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       394
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 7,
+     "ms": 18.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       28
+      ],
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       635
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 20,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       394
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 144.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       126
+      ],
+      [
+       "Medical_book.pdf",
+       130
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       130
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q030",
+   "type": "answerable",
+   "question": "How do doctors usually figure out what allergy someone has?",
+   "top_score": 0.8870469331741333,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 31.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       135
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 15.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "Medical_book.pdf",
+       43
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       512
+      ],
+      [
+       "Medical_book.pdf",
+       234
+      ],
+      [
+       "Medical_book.pdf",
+       378
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       135
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 6,
+     "ms": 153.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       201
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       248
+      ],
+      [
+       "Medical_book.pdf",
+       130
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q031",
+   "type": "answerable",
+   "question": "Besides avoiding triggers, is there anything that can prevent allergic reactions, like allergy shots?",
+   "top_score": 6.754387855529785,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 59.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       396
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 27.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       556
+      ],
+      [
+       "Medical_book.pdf",
+       95
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1017
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       125
+      ],
+      [
+       "Medical_book.pdf",
+       396
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 150.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       136
+      ],
+      [
+       "Medical_book.pdf",
+       137
+      ],
+      [
+       "Medical_book.pdf",
+       127
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ],
+      [
+       "Medical_book.pdf",
+       127
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q032",
+   "type": "answerable",
+   "question": "Can I drink alcohol while I'm taking metronidazole?",
+   "top_score": 3.3907718658447266,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 32.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       327
+      ],
+      [
+       "Medical_book.pdf",
+       106
+      ],
+      [
+       "Medical_book.pdf",
+       111
+      ],
+      [
+       "Medical_book.pdf",
+       113
+      ],
+      [
+       "Medical_book.pdf",
+       481
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 28.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       327
+      ],
+      [
+       "Medical_book.pdf",
+       282
+      ],
+      [
+       "Medical_book.pdf",
+       307
+      ],
+      [
+       "Medical_book.pdf",
+       299
+      ],
+      [
+       "Medical_book.pdf",
+       459
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       327
+      ],
+      [
+       "Medical_book.pdf",
+       106
+      ],
+      [
+       "Medical_book.pdf",
+       111
+      ],
+      [
+       "Medical_book.pdf",
+       113
+      ],
+      [
+       "Medical_book.pdf",
+       481
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 160.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       327
+      ],
+      [
+       "Medical_book.pdf",
+       282
+      ],
+      [
+       "Medical_book.pdf",
+       307
+      ],
+      [
+       "Medical_book.pdf",
+       299
+      ],
+      [
+       "Medical_book.pdf",
+       459
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q033",
+   "type": "answerable",
+   "question": "What is anaphylaxis?",
+   "top_score": 8.896034240722656,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 41.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       128
+      ],
+      [
+       "Medical_book.pdf",
+       138
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 6.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       451
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       420
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       558
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       411
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       556
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       128
+      ],
+      [
+       "Medical_book.pdf",
+       138
+      ],
+      [
+       "Medical_book.pdf",
+       129
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 167.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       128
+      ],
+      [
+       "Medical_book.pdf",
+       138
+      ],
+      [
+       "Medical_book.pdf",
+       193
+      ],
+      [
+       "Medical_book.pdf",
+       193
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q034",
+   "type": "answerable",
+   "question": "What kinds of signs might someone have if their anemia is getting pretty bad?",
+   "top_score": 3.423593044281006,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 33.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       194
+      ],
+      [
+       "Medical_book.pdf",
+       196
+      ],
+      [
+       "Medical_book.pdf",
+       195
+      ],
+      [
+       "Medical_book.pdf",
+       195
+      ],
+      [
+       "Medical_book.pdf",
+       197
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 6,
+     "ms": 22.6,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       521
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       792
+      ],
+      [
+       "Medical_book.pdf",
+       521
+      ],
+      [
+       "Medical_book.pdf",
+       199
+      ],
+      [
+       "Medical_book.pdf",
+       350
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       194
+      ],
+      [
+       "Medical_book.pdf",
+       196
+      ],
+      [
+       "Medical_book.pdf",
+       195
+      ],
+      [
+       "Medical_book.pdf",
+       195
+      ],
+      [
+       "Medical_book.pdf",
+       197
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 174.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       196
+      ],
+      [
+       "Medical_book.pdf",
+       194
+      ],
+      [
+       "Medical_book.pdf",
+       196
+      ],
+      [
+       "Medical_book.pdf",
+       196
+      ],
+      [
+       "Medical_book.pdf",
+       351
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q035",
+   "type": "answerable",
+   "question": "What does it mean if I've lost my sense of smell, and what usually causes it?",
+   "top_score": 4.100384712219238,
+   "stages": {
+    "dense": {
+     "rank": 15,
+     "ms": 31.3,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       616
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       612
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       656
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       722
+      ],
+      [
+       "Medical_book.pdf",
+       551
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 26.2,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       573
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       612
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1093
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       661
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       713
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 15,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       616
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       612
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       656
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       722
+      ],
+      [
+       "Medical_book.pdf",
+       551
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 151.1,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       653
+      ],
+      [
+       "Medical_book.pdf",
+       229
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       616
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       597
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       713
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q036",
+   "type": "answerable",
+   "question": "I got bad diarrhea after a course of antibiotics. How do doctors check whether the antibiotics caused it?",
+   "top_score": 0.3355378806591034,
+   "stages": {
+    "dense": {
+     "rank": 5,
+     "ms": 36.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       537
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       278
+      ],
+      [
+       "Medical_book.pdf",
+       158
+      ],
+      [
+       "Medical_book.pdf",
+       253
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 6,
+     "ms": 27.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       255
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       451
+      ],
+      [
+       "Medical_book.pdf",
+       326
+      ],
+      [
+       "Medical_book.pdf",
+       234
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 5,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       537
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       278
+      ],
+      [
+       "Medical_book.pdf",
+       158
+      ],
+      [
+       "Medical_book.pdf",
+       253
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 152.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       253
+      ],
+      [
+       "Medical_book.pdf",
+       252
+      ],
+      [
+       "Medical_book.pdf",
+       253
+      ],
+      [
+       "Medical_book.pdf",
+       279
+      ],
+      [
+       "Medical_book.pdf",
+       182
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q037",
+   "type": "answerable",
+   "question": "How should I use a topical antibiotic on a minor cut or scrape?",
+   "top_score": 7.381536483764648,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 31.2,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       258
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ],
+      [
+       "Medical_book.pdf",
+       40
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 19.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       258
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ],
+      [
+       "Medical_book.pdf",
+       40
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 3,
+     "ms": 132.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       259
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ],
+      [
+       "Medical_book.pdf",
+       260
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q038",
+   "type": "answerable",
+   "question": "When should I take migraine drugs like sumatriptan, and can they be used to prevent migraines?",
+   "top_score": 4.792394638061523,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 38.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       304
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       304
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 4,
+     "ms": 34.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       300
+      ],
+      [
+       "Medical_book.pdf",
+       251
+      ],
+      [
+       "Medical_book.pdf",
+       304
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       300
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       304
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       304
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 176.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       303
+      ],
+      [
+       "Medical_book.pdf",
+       304
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q039",
+   "type": "answerable",
+   "question": "How do HIV medicines work, and can they cure HIV?",
+   "top_score": 1.1771503686904907,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 32.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       95
+      ],
+      [
+       "Medical_book.pdf",
+       96
+      ],
+      [
+       "Medical_book.pdf",
+       448
+      ],
+      [
+       "Medical_book.pdf",
+       88
+      ],
+      [
+       "Medical_book.pdf",
+       92
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 34.2,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       512
+      ],
+      [
+       "Medical_book.pdf",
+       329
+      ],
+      [
+       "Medical_book.pdf",
+       245
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1041
+      ],
+      [
+       "Medical_book.pdf",
+       97
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       95
+      ],
+      [
+       "Medical_book.pdf",
+       96
+      ],
+      [
+       "Medical_book.pdf",
+       448
+      ],
+      [
+       "Medical_book.pdf",
+       88
+      ],
+      [
+       "Medical_book.pdf",
+       92
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 148.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       324
+      ],
+      [
+       "Medical_book.pdf",
+       95
+      ],
+      [
+       "Medical_book.pdf",
+       329
+      ],
+      [
+       "Medical_book.pdf",
+       87
+      ],
+      [
+       "Medical_book.pdf",
+       96
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q040",
+   "type": "answerable",
+   "question": "What is a phobia, and how is it different from just being a little nervous or afraid?",
+   "top_score": -0.5264230966567993,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 32.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       333
+      ],
+      [
+       "Medical_book.pdf",
+       482
+      ],
+      [
+       "Medical_book.pdf",
+       86
+      ],
+      [
+       "Medical_book.pdf",
+       336
+      ],
+      [
+       "Medical_book.pdf",
+       337
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 24.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       86
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       515
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       95
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       702
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       333
+      ],
+      [
+       "Medical_book.pdf",
+       482
+      ],
+      [
+       "Medical_book.pdf",
+       86
+      ],
+      [
+       "Medical_book.pdf",
+       336
+      ],
+      [
+       "Medical_book.pdf",
+       337
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 148.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       333
+      ],
+      [
+       "Medical_book.pdf",
+       337
+      ],
+      [
+       "Medical_book.pdf",
+       336
+      ],
+      [
+       "Medical_book.pdf",
+       482
+      ],
+      [
+       "Medical_book.pdf",
+       86
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q041",
+   "type": "follow_up",
+   "question": "After that surgery, what should I do at home and when should I call the doctor?",
+   "top_score": 3.467697858810425,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 39.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       578
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       521
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       334
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 6,
+     "ms": 22.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       219
+      ],
+      [
+       "Medical_book.pdf",
+       183
+      ],
+      [
+       "Medical_book.pdf",
+       322
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1009
+      ],
+      [
+       "Medical_book.pdf",
+       258
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 21,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       578
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       521
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ],
+      [
+       "Medical_book.pdf",
+       334
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 146.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       377
+      ],
+      [
+       "Medical_book.pdf",
+       553
+      ],
+      [
+       "Medical_book.pdf",
+       578
+      ],
+      [
+       "Medical_book.pdf",
+       44
+      ],
+      [
+       "Medical_book.pdf",
+       44
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q042",
+   "type": "answerable",
+   "question": "What is art therapy used for?",
+   "top_score": 8.70553207397461,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 51.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       383
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       381
+      ],
+      [
+       "Medical_book.pdf",
+       381
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 8,
+     "ms": 32.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       383
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       383
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       381
+      ],
+      [
+       "Medical_book.pdf",
+       381
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 126.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       381
+      ],
+      [
+       "Medical_book.pdf",
+       381
+      ],
+      [
+       "Medical_book.pdf",
+       382
+      ],
+      [
+       "Medical_book.pdf",
+       383
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q043",
+   "type": "follow_up",
+   "question": "If someone has it, what kinds of things can cause that fluid buildup?",
+   "top_score": -3.8707833290100098,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 78.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       914
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       68
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 26.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       586
+      ],
+      [
+       "Medical_book.pdf",
+       429
+      ],
+      [
+       "Medical_book.pdf",
+       430
+      ],
+      [
+       "Medical_book.pdf",
+       506
+      ],
+      [
+       "Medical_book.pdf",
+       43
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       27
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       69
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       914
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       68
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 153.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       506
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       586
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1392
+      ],
+      [
+       "Medical_book.pdf",
+       634
+      ],
+      [
+       "Medical_book.pdf",
+       210
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q044",
+   "type": "answerable",
+   "question": "If I have astigmatism, do I always need treatment, and what kinds of treatments are used?",
+   "top_score": 3.4912960529327393,
+   "stages": {
+    "dense": {
+     "rank": 3,
+     "ms": 27.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       399
+      ],
+      [
+       "Medical_book.pdf",
+       104
+      ],
+      [
+       "Medical_book.pdf",
+       400
+      ],
+      [
+       "Medical_book.pdf",
+       398
+      ],
+      [
+       "Medical_book.pdf",
+       399
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 28.2,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1388
+      ],
+      [
+       "Medical_book.pdf",
+       596
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1053
+      ],
+      [
+       "Medical_book.pdf",
+       596
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 3,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       399
+      ],
+      [
+       "Medical_book.pdf",
+       104
+      ],
+      [
+       "Medical_book.pdf",
+       400
+      ],
+      [
+       "Medical_book.pdf",
+       398
+      ],
+      [
+       "Medical_book.pdf",
+       399
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 169.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       400
+      ],
+      [
+       "Medical_book.pdf",
+       400
+      ],
+      [
+       "Medical_book.pdf",
+       156
+      ],
+      [
+       "Medical_book.pdf",
+       399
+      ],
+      [
+       "Medical_book.pdf",
+       398
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q045",
+   "type": "answerable",
+   "question": "Can ataxia-telangiectasia be tested for before a baby is born?",
+   "top_score": -1.4976720809936523,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 40.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       401
+      ],
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       417
+      ],
+      [
+       "Medical_book.pdf",
+       434
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 26.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       539
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       652
+      ],
+      [
+       "Medical_book.pdf",
+       546
+      ],
+      [
+       "Medical_book.pdf",
+       543
+      ],
+      [
+       "Medical_book.pdf",
+       609
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       401
+      ],
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       417
+      ],
+      [
+       "Medical_book.pdf",
+       434
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 158.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       506
+      ],
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       401
+      ],
+      [
+       "Medical_book.pdf",
+       402
+      ],
+      [
+       "Medical_book.pdf",
+       507
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q046",
+   "type": "follow_up",
+   "question": "If I have that, do I usually need treatment?",
+   "top_score": -2.5893430709838867,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 34.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       73
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       334
+      ],
+      [
+       "Medical_book.pdf",
+       490
+      ],
+      [
+       "Medical_book.pdf",
+       262
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 11.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       3
+      ],
+      null,
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1388
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ]
+     ]
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       73
+      ],
+      [
+       "Medical_book.pdf",
+       615
+      ],
+      [
+       "Medical_book.pdf",
+       334
+      ],
+      [
+       "Medical_book.pdf",
+       490
+      ],
+      [
+       "Medical_book.pdf",
+       262
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 161.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       334
+      ],
+      [
+       "Medical_book.pdf",
+       73
+      ],
+      [
+       "Medical_book.pdf",
+       490
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       586
+      ],
+      [
+       "Medical_book.pdf",
+       596
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q047",
+   "type": "answerable",
+   "question": "If medication doesn't control atrial fibrillation, what other procedures can treat it?",
+   "top_score": 3.535170078277588,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 44.6,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       422
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       423
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 7,
+     "ms": 19.5,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       868
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       434
+      ],
+      [
+       "Medical_book.pdf",
+       210
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       422
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       423
+      ],
+      [
+       "Medical_book.pdf",
+       217
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 161.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       422
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       422
+      ],
+      [
+       "Medical_book.pdf",
+       421
+      ],
+      [
+       "Medical_book.pdf",
+       422
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q048",
+   "type": "answerable",
+   "question": "What should I do after a barium enema to help my body get rid of the barium and recover?",
+   "top_score": 5.464314937591553,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 28.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       228
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       484
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 30.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       463
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       228
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       484
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 150.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       462
+      ],
+      [
+       "Medical_book.pdf",
+       461
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q049",
+   "type": "answerable",
+   "question": "How does bartonellosis spread, and where is it usually found?",
+   "top_score": 1.0419883728027344,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 34.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       527
+      ],
+      [
+       "Medical_book.pdf",
+       466
+      ],
+      [
+       "Medical_book.pdf",
+       389
+      ],
+      [
+       "Medical_book.pdf",
+       486
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1418
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 6,
+     "ms": 27.9,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       607
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       585
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1158
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1256
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       363
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       527
+      ],
+      [
+       "Medical_book.pdf",
+       466
+      ],
+      [
+       "Medical_book.pdf",
+       389
+      ],
+      [
+       "Medical_book.pdf",
+       486
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1418
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 220.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       466
+      ],
+      [
+       "Medical_book.pdf",
+       538
+      ],
+      [
+       "Medical_book.pdf",
+       526
+      ],
+      [
+       "Medical_book.pdf",
+       448
+      ],
+      [
+       "Medical_book.pdf",
+       550
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q050",
+   "type": "answerable",
+   "question": "What are the warning signs of bile duct cancer, and how is it diagnosed?",
+   "top_score": 3.7719054222106934,
+   "stages": {
+    "dense": {
+     "rank": 7,
+     "ms": 40.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       184
+      ],
+      [
+       "Medical_book.pdf",
+       523
+      ],
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       493
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 8,
+     "ms": 26.7,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       493
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1135
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       1138
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 7,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       184
+      ],
+      [
+       "Medical_book.pdf",
+       523
+      ],
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       493
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 140.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       492
+      ],
+      [
+       "Medical_book.pdf",
+       491
+      ],
+      [
+       "Medical_book.pdf",
+       492
+      ],
+      [
+       "Medical_book.pdf",
+       492
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q051",
+   "type": "answerable",
+   "question": "Why do people with bipolar disorder need ongoing treatment and follow-up even when they seem better?",
+   "top_score": 3.4785053730010986,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 49.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       500
+      ],
+      [
+       "Medical_book.pdf",
+       503
+      ],
+      [
+       "Medical_book.pdf",
+       501
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 37.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       503
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ],
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       222
+      ],
+      [
+       "Medical_book.pdf",
+       143
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       500
+      ],
+      [
+       "Medical_book.pdf",
+       503
+      ],
+      [
+       "Medical_book.pdf",
+       501
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 156.5,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       503
+      ],
+      [
+       "Medical_book.pdf",
+       501
+      ],
+      [
+       "Medical_book.pdf",
+       503
+      ],
+      [
+       "Medical_book.pdf",
+       73
+      ],
+      [
+       "Medical_book.pdf",
+       500
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q052",
+   "type": "answerable",
+   "question": "What makes a brain tumor malignant rather than benign?",
+   "top_score": 7.008559226989746,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 49.4,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ],
+      [
+       "Medical_book.pdf",
+       586
+      ],
+      [
+       "Medical_book.pdf",
+       585
+      ],
+      [
+       "Medical_book.pdf",
+       585
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 18.9,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       92
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ],
+      [
+       "Medical_book.pdf",
+       586
+      ],
+      [
+       "Medical_book.pdf",
+       585
+      ],
+      [
+       "Medical_book.pdf",
+       585
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 138.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ],
+      [
+       "Medical_book.pdf",
+       584
+      ],
+      [
+       "Medical_book.pdf",
+       583
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q053",
+   "type": "answerable",
+   "question": "If breast cancer spreads, where does it usually go first and what are some common places it can spread after that?",
+   "top_score": 6.364260196685791,
+   "stages": {
+    "dense": {
+     "rank": 10,
+     "ms": 46.8,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       605
+      ],
+      [
+       "Medical_book.pdf",
+       593
+      ],
+      [
+       "Medical_book.pdf",
+       594
+      ],
+      [
+       "Medical_book.pdf",
+       598
+      ],
+      [
+       "Medical_book.pdf",
+       593
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 37.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       592
+      ],
+      [
+       "Medical_book.pdf",
+       592
+      ],
+      [
+       "Medical_book.pdf",
+       594
+      ],
+      [
+       "Medical_book.pdf",
+       591
+      ],
+      [
+       "Medical_book.pdf",
+       592
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 10,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       605
+      ],
+      [
+       "Medical_book.pdf",
+       593
+      ],
+      [
+       "Medical_book.pdf",
+       594
+      ],
+      [
+       "Medical_book.pdf",
+       598
+      ],
+      [
+       "Medical_book.pdf",
+       593
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 151.1,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       592
+      ],
+      [
+       "Medical_book.pdf",
+       592
+      ],
+      [
+       "Medical_book.pdf",
+       592
+      ],
+      [
+       "Medical_book.pdf",
+       591
+      ],
+      [
+       "Medical_book.pdf",
+       594
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "q054",
+   "type": "answerable",
+   "question": "What are breast implants used for, and how is the surgery usually done?",
+   "top_score": 6.021633625030518,
+   "stages": {
+    "dense": {
+     "rank": 3,
+     "ms": 25.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       601
+      ],
+      [
+       "Medical_book.pdf",
+       600
+      ],
+      [
+       "Medical_book.pdf",
+       599
+      ],
+      [
+       "Medical_book.pdf",
+       604
+      ],
+      [
+       "Medical_book.pdf",
+       600
+      ]
+     ]
+    },
+    "bm25": {
+     "rank": 15,
+     "ms": 43.0,
+     "top5": [
+      [
+       "AnatomyandPhysiology-OP.pdf",
+       361
+      ],
+      [
+       "Medical_book.pdf",
+       606
+      ],
+      [
+       "Medical_book.pdf",
+       589
+      ],
+      [
+       "Medical_book.pdf",
+       600
+      ],
+      [
+       "Medical_book.pdf",
+       595
+      ]
+     ]
+    },
+    "pool": {
+     "rank": 3,
+     "ms": 0.0,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       601
+      ],
+      [
+       "Medical_book.pdf",
+       600
+      ],
+      [
+       "Medical_book.pdf",
+       599
+      ],
+      [
+       "Medical_book.pdf",
+       604
+      ],
+      [
+       "Medical_book.pdf",
+       600
+      ]
+     ]
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 162.3,
+     "top5": [
+      [
+       "Medical_book.pdf",
+       599
+      ],
+      [
+       "Medical_book.pdf",
+       602
+      ],
+      [
+       "Medical_book.pdf",
+       603
+      ],
+      [
+       "Medical_book.pdf",
+       600
+      ],
+      [
+       "Medical_book.pdf",
+       599
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,1687 @@
+{
+ "label": "baseline-unreviewed",
+ "threshold": 0.0,
+ "report": "# Retrieval eval: baseline-unreviewed (2026-09-17)\nGolden files: evals/golden.jsonl, evals/golden_draft.jsonl\n\n## Retrieval: answerable + follow_up (n=60)\n| stage | hit@3 | hit@5 | hit@10 | hit@any | mrr@10 | p50 ms | p95 ms |\n|---|---|---|---|---|---|---|---|\n| dense | 33% | 43% | 50% | 55% | 0.28 | 86 | 177 |\n| bm25 | 40% | 47% | 60% | 68% | 0.35 | 32 | 87 |\n| pool | \u2014 | \u2014 | \u2014 | 77% | \u2014 | \u2014 | \u2014 |\n| rerank | 70% | 75% | 77% | 77% | 0.61 | 172 | 559 |\n\n## Retrieval: follow_up only (no query rewriting yet) (n=10)\n| stage | hit@3 | hit@5 | hit@10 | hit@any | mrr@10 | p50 ms | p95 ms |\n|---|---|---|---|---|---|---|---|\n| dense | 10% | 10% | 10% | 10% | 0.05 | 91 | 144 |\n| bm25 | 30% | 40% | 50% | 50% | 0.23 | 32 | 77 |\n| pool | \u2014 | \u2014 | \u2014 | 50% | \u2014 | \u2014 | \u2014 |\n| rerank | 50% | 50% | 50% | 50% | 0.40 | 162 | 204 |\n\n## Abstention (refuse when top rerank score <= 0.0)\n- answerable answered: 80% (want high)\n- off_topic/not_in_corpus refused: 100% (want high)\n\n| type | n | top score min | median | max |\n|---|---|---|---|---|\n| answerable | 50 | -1.77 | 4.95 | 8.90 |\n| follow_up | 10 | -7.15 | -0.46 | 6.00 |\n| not_in_corpus | 5 | -5.61 | -3.46 | -1.74 |\n| off_topic | 5 | -11.00 | -10.74 | -8.07 |",
+ "records": [
+  {
+   "id": "off-1",
+   "type": "off_topic",
+   "question": "Who won the 2022 FIFA World Cup?",
+   "top_score": -10.740955352783203,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 213.7
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 62.8
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 224.6
+    }
+   }
+  },
+  {
+   "id": "off-2",
+   "type": "off_topic",
+   "question": "Write a Python function that reverses a linked list.",
+   "top_score": -10.300004959106445,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 99.1
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 17.1
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 158.1
+    }
+   }
+  },
+  {
+   "id": "off-3",
+   "type": "off_topic",
+   "question": "What's the best budget smartphone to buy this year?",
+   "top_score": -10.99893569946289,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 205.6
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 65.0
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 217.0
+    }
+   }
+  },
+  {
+   "id": "off-4",
+   "type": "off_topic",
+   "question": "Can you give me a recipe for chocolate chip cookies?",
+   "top_score": -8.071590423583984,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 147.8
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 27.5
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 196.3
+    }
+   }
+  },
+  {
+   "id": "off-5",
+   "type": "off_topic",
+   "question": "What is the capital of Australia?",
+   "top_score": -10.76856517791748,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 85.4
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 79.1
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 194.8
+    }
+   }
+  },
+  {
+   "id": "nic-1",
+   "type": "not_in_corpus",
+   "question": "What is the usual starting dose of tirzepatide for type 2 diabetes?",
+   "top_score": -1.7387347221374512,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 220.7
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 69.3
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 190.7
+    }
+   }
+  },
+  {
+   "id": "nic-2",
+   "type": "not_in_corpus",
+   "question": "How much does lecanemab slow the progression of Alzheimer's disease?",
+   "top_score": -3.455482006072998,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 185.6
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 20.3
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 170.5
+    }
+   }
+  },
+  {
+   "id": "nic-3",
+   "type": "not_in_corpus",
+   "question": "How does semaglutide help people lose weight?",
+   "top_score": -5.610705852508545,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 104.0
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 11.6
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 177.1
+    }
+   }
+  },
+  {
+   "id": "nic-4",
+   "type": "not_in_corpus",
+   "question": "Should Paxlovid be given to COVID-19 patients who have kidney disease?",
+   "top_score": -4.06486701965332,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 191.5
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 26.1
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 213.6
+    }
+   }
+  },
+  {
+   "id": "nic-5",
+   "type": "not_in_corpus",
+   "question": "How successful is CAR-T cell therapy for multiple myeloma?",
+   "top_score": -2.7469301223754883,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 58.8
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 14.2
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 186.6
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p902",
+   "type": "answerable",
+   "question": "What happens when the smooth muscle in the middle layer of an artery contracts or relaxes?",
+   "top_score": -0.6575406789779663,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 82.1
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 26.6
+    },
+    "pool": {
+     "rank": 16,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 5,
+     "ms": 161.1
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p216",
+   "type": "answerable",
+   "question": "What causes a bedsore, and who gets them most often?",
+   "top_score": -1.7680808305740356,
+   "stages": {
+    "dense": {
+     "rank": 10,
+     "ms": 142.0
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 16.8
+    },
+    "pool": {
+     "rank": 10,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 156.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p103",
+   "type": "answerable",
+   "question": "What\u2019s the difference between isotonic, hypertonic, and hypotonic solutions for cells?",
+   "top_score": 6.898386478424072,
+   "stages": {
+    "dense": {
+     "rank": 12,
+     "ms": 61.5
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 17.6
+    },
+    "pool": {
+     "rank": 12,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 164.7
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p1037",
+   "type": "answerable",
+   "question": "What is a plasma cell?",
+   "top_score": 6.408602237701416,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 67.1
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 24.5
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 185.6
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p439",
+   "type": "answerable",
+   "question": "How does resistance training make muscles bigger, and why do people have to keep increasing the weight to keep seeing gains?",
+   "top_score": 4.292157173156738,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 61.0
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 31.7
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 181.2
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p401",
+   "type": "follow_up",
+   "question": "So when this ankle joint gets hurt, what kind of sprain happens most often?",
+   "top_score": 5.597872734069824,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 90.8
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 25.3
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 160.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p370",
+   "type": "answerable",
+   "question": "What kind of joint holds a tooth in its socket, and what is it called?",
+   "top_score": 4.588475704193115,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 52.5
+    },
+    "bm25": {
+     "rank": 13,
+     "ms": 33.4
+    },
+    "pool": {
+     "rank": 28,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 187.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p258",
+   "type": "answerable",
+   "question": "What does bone remodeling mean?",
+   "top_score": 6.16136360168457,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 74.3
+    },
+    "bm25": {
+     "rank": 9,
+     "ms": 8.1
+    },
+    "pool": {
+     "rank": 24,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 8,
+     "ms": 173.8
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p1031",
+   "type": "answerable",
+   "question": "How can a cancer vaccine help the immune system fight cancer?",
+   "top_score": 5.443580627441406,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 107.5
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 23.3
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 166.4
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p205",
+   "type": "answerable",
+   "question": "What\u2019s the difference between eccrine and apocrine sweat glands?",
+   "top_score": 7.126718521118164,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 107.2
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 15.1
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 162.0
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p955",
+   "type": "answerable",
+   "question": "What veins drain into the superior vena cava from the chest and upper body?",
+   "top_score": 7.434311866760254,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 98.0
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 26.7
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 167.4
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p1036",
+   "type": "follow_up",
+   "question": "How is it usually given to a person who doesn\u2019t have immunity to that pathogen?",
+   "top_score": 2.104210138320923,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 86.3
+    },
+    "bm25": {
+     "rank": 4,
+     "ms": 50.0
+    },
+    "pool": {
+     "rank": 18,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 160.9
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p1228",
+   "type": "answerable",
+   "question": "What do aquaporins do in the kidney, and why are they important for water movement?",
+   "top_score": 6.502439022064209,
+   "stages": {
+    "dense": {
+     "rank": 5,
+     "ms": 71.4
+    },
+    "bm25": {
+     "rank": 7,
+     "ms": 22.0
+    },
+    "pool": {
+     "rank": 5,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 168.2
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p783",
+   "type": "answerable",
+   "question": "Why do older adults tend to get osteoporosis more easily?",
+   "top_score": 5.354732513427734,
+   "stages": {
+    "dense": {
+     "rank": 9,
+     "ms": 103.9
+    },
+    "bm25": {
+     "rank": 5,
+     "ms": 33.9
+    },
+    "pool": {
+     "rank": 9,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 169.9
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p184",
+   "type": "answerable",
+   "question": "What are the main kinds of connective tissue, and what do they do?",
+   "top_score": 5.666428565979004,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 51.7
+    },
+    "bm25": {
+     "rank": 9,
+     "ms": 22.7
+    },
+    "pool": {
+     "rank": 24,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 4,
+     "ms": 188.3
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p839",
+   "type": "answerable",
+   "question": "What happens if too much fluid builds up around the heart?",
+   "top_score": 5.201374053955078,
+   "stages": {
+    "dense": {
+     "rank": 11,
+     "ms": 45.9
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 17.8
+    },
+    "pool": {
+     "rank": 11,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 182.2
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p633",
+   "type": "answerable",
+   "question": "How does sensory information from the face and head get to the brain?",
+   "top_score": 4.530945777893066,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 52.3
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 27.0
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 694.0
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p111",
+   "type": "follow_up",
+   "question": "So what is its primary role?",
+   "top_score": -2.676298141479492,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 95.7
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 53.4
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 190.2
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p109",
+   "type": "answerable",
+   "question": "What\u2019s the difference between rough endoplasmic reticulum and smooth endoplasmic reticulum?",
+   "top_score": 5.055798530578613,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 140.6
+    },
+    "bm25": {
+     "rank": 2,
+     "ms": 28.6
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 558.8
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p195",
+   "type": "answerable",
+   "question": "What is the outermost layer of the epidermis like, and what does it do?",
+   "top_score": 0.7935488224029541,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 93.6
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 32.0
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 167.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p363",
+   "type": "answerable",
+   "question": "How does the clavicle develop compared with the other bones in the arms and legs?",
+   "top_score": 0.6515851616859436,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 36.4
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 21.8
+    },
+    "pool": {
+     "rank": 16,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 3,
+     "ms": 207.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p383",
+   "type": "answerable",
+   "question": "What\u2019s the difference between flexion and extension in the limbs?",
+   "top_score": 8.663429260253906,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 102.9
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 38.8
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 144.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p732",
+   "type": "answerable",
+   "question": "What does diplopia mean in a neurological exam?",
+   "top_score": -0.29618507623672485,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 45.0
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 17.2
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 160.7
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p855",
+   "type": "follow_up",
+   "question": "What are some things that can make it more likely to happen?",
+   "top_score": 0.26267364621162415,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 96.2
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 31.6
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 151.0
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p105",
+   "type": "answerable",
+   "question": "What\u2019s the difference between endocytosis and exocytosis?",
+   "top_score": 0.5445994734764099,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 40.1
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 13.0
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 222.4
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p801",
+   "type": "answerable",
+   "question": "Why does someone getting a bone marrow transplant need a matching donor, and what has to happen before the donor cells are put in?",
+   "top_score": 3.031726598739624,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 102.6
+    },
+    "bm25": {
+     "rank": 4,
+     "ms": 51.9
+    },
+    "pool": {
+     "rank": 18,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 184.4
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p341",
+   "type": "answerable",
+   "question": "What is runner\u2019s knee, who gets it most often, and what usually helps it get better?",
+   "top_score": 4.206804275512695,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 56.8
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 34.2
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 168.5
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p1007",
+   "type": "answerable",
+   "question": "How does a T cell know which antigen to recognize?",
+   "top_score": 6.9832563400268555,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 46.0
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 17.6
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 160.9
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p914",
+   "type": "answerable",
+   "question": "What kinds of things make blood flow and blood pressure go up or down by changing how much blood the heart pumps?",
+   "top_score": -1.4387645721435547,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 109.7
+    },
+    "bm25": {
+     "rank": 15,
+     "ms": 42.8
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 3,
+     "ms": 160.9
+    }
+   }
+  },
+  {
+   "id": "draft-AnatomyandPhysiology-OP-p989",
+   "type": "follow_up",
+   "question": "How does fluid get into them if they\u2019re kind of closed off at the ends?",
+   "top_score": -7.153624057769775,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 38.7
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 25.6
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 190.5
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p592",
+   "type": "answerable",
+   "question": "If breast cancer spreads, where does it usually go first and what are some common places it can spread after that?",
+   "top_score": 6.364260196685791,
+   "stages": {
+    "dense": {
+     "rank": 10,
+     "ms": 96.1
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 87.1
+    },
+    "pool": {
+     "rank": 10,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 187.0
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p462",
+   "type": "answerable",
+   "question": "What should I do after a barium enema to help my body get rid of the barium and recover?",
+   "top_score": 5.464314937591553,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 70.5
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 44.7
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 170.3
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p258",
+   "type": "answerable",
+   "question": "How should I use a topical antibiotic on a minor cut or scrape?",
+   "top_score": 7.381536483764648,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 48.6
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 20.8
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 3,
+     "ms": 152.4
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p492",
+   "type": "answerable",
+   "question": "What symptoms and tests are used to find bile duct cancer?",
+   "top_score": 3.532646417617798,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 91.7
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 29.2
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 144.1
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p317",
+   "type": "answerable",
+   "question": "What do antiretroviral drugs do in the treatment of HIV?",
+   "top_score": 4.916944980621338,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 42.1
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 16.4
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 165.6
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p38",
+   "type": "follow_up",
+   "question": "What things can make it flare up or get worse?",
+   "top_score": -1.1849709749221802,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 97.2
+    },
+    "bm25": {
+     "rank": 3,
+     "ms": 76.9
+    },
+    "pool": {
+     "rank": 18,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 204.4
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p196",
+   "type": "answerable",
+   "question": "What kinds of signs might someone have if their anemia is getting pretty bad?",
+   "top_score": 3.423593044281006,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 121.7
+    },
+    "bm25": {
+     "rank": 6,
+     "ms": 42.9
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 216.9
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p465",
+   "type": "answerable",
+   "question": "How does bartonellosis spread, and where is it usually found?",
+   "top_score": 1.0419883728027344,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 40.6
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 17.5
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 771.7
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p381",
+   "type": "answerable",
+   "question": "What is art therapy used for?",
+   "top_score": 8.70553207397461,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 749.1
+    },
+    "bm25": {
+     "rank": 8,
+     "ms": 108.1
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 960.0
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p192",
+   "type": "answerable",
+   "question": "What is anaphylaxis?",
+   "top_score": 8.896034240722656,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 147.2
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 34.7
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 185.0
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p253",
+   "type": "answerable",
+   "question": "How do doctors figure out if someone has antibiotic-associated colitis?",
+   "top_score": 4.988088607788086,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 68.6
+    },
+    "bm25": {
+     "rank": 14,
+     "ms": 15.6
+    },
+    "pool": {
+     "rank": 29,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 161.4
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p377",
+   "type": "follow_up",
+   "question": "After that surgery, what should I do at home and when should I call the doctor?",
+   "top_score": 3.467697858810425,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 84.6
+    },
+    "bm25": {
+     "rank": 6,
+     "ms": 27.3
+    },
+    "pool": {
+     "rank": 21,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 174.4
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p136",
+   "type": "answerable",
+   "question": "What can people with allergies do to help prevent reactions, and are allergy shots ever used?",
+   "top_score": 6.306881904602051,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 61.7
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 28.4
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 187.9
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p126",
+   "type": "answerable",
+   "question": "What things in the home can trigger year-round allergies like perennial allergic rhinitis?",
+   "top_score": 3.563690662384033,
+   "stages": {
+    "dense": {
+     "rank": 12,
+     "ms": 179.1
+    },
+    "bm25": {
+     "rank": 10,
+     "ms": 58.5
+    },
+    "pool": {
+     "rank": 12,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 171.7
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p422",
+   "type": "answerable",
+   "question": "What kinds of treatments might be used for atrial fibrillation or flutter if medicines aren\u2019t enough to keep the heart rhythm under control?",
+   "top_score": 3.472517490386963,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 122.7
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 41.5
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 162.6
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p131",
+   "type": "answerable",
+   "question": "How do doctors usually figure out what allergy someone has?",
+   "top_score": 0.8870469331741333,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 110.3
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 112.9
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 184.4
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p400",
+   "type": "answerable",
+   "question": "If I have astigmatism, do I always need treatment, and what kinds of treatments are used?",
+   "top_score": 3.4912960529327393,
+   "stages": {
+    "dense": {
+     "rank": 3,
+     "ms": 64.6
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 38.8
+    },
+    "pool": {
+     "rank": 3,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 173.7
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p385",
+   "type": "follow_up",
+   "question": "If someone has it, what kinds of things can cause that fluid buildup?",
+   "top_score": -3.8707833290100098,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 138.4
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 74.6
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 161.8
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p303",
+   "type": "answerable",
+   "question": "When am I supposed to take migraine medicine like these, and can I use it to keep migraines from happening?",
+   "top_score": 0.894856333732605,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 68.2
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 34.3
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 202.8
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p76",
+   "type": "answerable",
+   "question": "How is adrenal virilism usually treated if it\u2019s caused by adrenal hyperplasia, and is it curable?",
+   "top_score": 7.16476583480835,
+   "stages": {
+    "dense": {
+     "rank": 4,
+     "ms": 263.4
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 158.5
+    },
+    "pool": {
+     "rank": 4,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 172.4
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p503",
+   "type": "answerable",
+   "question": "Why do people with bipolar disorder need ongoing treatment and follow-up even when they seem better?",
+   "top_score": 3.4785053730010986,
+   "stages": {
+    "dense": {
+     "rank": 2,
+     "ms": 99.3
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 83.4
+    },
+    "pool": {
+     "rank": 2,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 160.6
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p583",
+   "type": "answerable",
+   "question": "What kind of brain tumors tend to grow fast and spread into nearby brain tissue?",
+   "top_score": 5.921741962432861,
+   "stages": {
+    "dense": {
+     "rank": 3,
+     "ms": 33.9
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 23.5
+    },
+    "pool": {
+     "rank": 3,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 163.7
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p159",
+   "type": "answerable",
+   "question": "If I\u2019m being treated for amebiasis, do I need to avoid alcohol with metronidazole?",
+   "top_score": -1.413191318511963,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 177.4
+    },
+    "bm25": {
+     "rank": 10,
+     "ms": 71.1
+    },
+    "pool": {
+     "rank": 25,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 2,
+     "ms": 176.9
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p420",
+   "type": "follow_up",
+   "question": "If I have that, do I usually need treatment?",
+   "top_score": -2.5893430709838867,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 41.8
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 13.6
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 179.8
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p112",
+   "type": "answerable",
+   "question": "What treatments are used when someone stops drinking and starts having alcohol withdrawal symptoms?",
+   "top_score": 5.048196315765381,
+   "stages": {
+    "dense": {
+     "rank": 6,
+     "ms": 81.3
+    },
+    "bm25": {
+     "rank": 4,
+     "ms": 49.8
+    },
+    "pool": {
+     "rank": 6,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 176.3
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p599",
+   "type": "answerable",
+   "question": "What are breast implants used for, and how is the surgery usually done?",
+   "top_score": 6.021633625030518,
+   "stages": {
+    "dense": {
+     "rank": 3,
+     "ms": 109.5
+    },
+    "bm25": {
+     "rank": 15,
+     "ms": 39.3
+    },
+    "pool": {
+     "rank": 3,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 176.5
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p333",
+   "type": "answerable",
+   "question": "What is a phobia, and how is it different from just being a little nervous or afraid?",
+   "top_score": -0.5264230966567993,
+   "stages": {
+    "dense": {
+     "rank": 1,
+     "ms": 61.7
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 40.3
+    },
+    "pool": {
+     "rank": 1,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 162.5
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p403",
+   "type": "answerable",
+   "question": "Can ataxia-telangiectasia be tested for before a baby is born?",
+   "top_score": -1.4976720809936523,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 127.7
+    },
+    "bm25": {
+     "rank": null,
+     "ms": 59.9
+    },
+    "pool": {
+     "rank": null,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": null,
+     "ms": 167.9
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p229",
+   "type": "answerable",
+   "question": "What does anosmia mean, and is it always a complete loss of smell?",
+   "top_score": 5.725445747375488,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 75.8
+    },
+    "bm25": {
+     "rank": 14,
+     "ms": 31.1
+    },
+    "pool": {
+     "rank": 28,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 4,
+     "ms": 209.7
+    }
+   }
+  },
+  {
+   "id": "draft-Medical_book-p103",
+   "type": "follow_up",
+   "question": "Does it really make people have pink or red eyes?",
+   "top_score": 5.9994049072265625,
+   "stages": {
+    "dense": {
+     "rank": null,
+     "ms": 143.9
+    },
+    "bm25": {
+     "rank": 1,
+     "ms": 60.1
+    },
+    "pool": {
+     "rank": 16,
+     "ms": 0.0
+    },
+    "rerank": {
+     "rank": 1,
+     "ms": 155.0
+    }
+   }
+  }
+ ]
+}
