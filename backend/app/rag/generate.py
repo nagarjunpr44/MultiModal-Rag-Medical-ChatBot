@@ -25,6 +25,15 @@ REFUSAL = ("I don't have information about that in my knowledge base. I can only
 
 HISTORY_TURNS = 6  # last 3 exchanges; older turns cost budget the sources need more
 
+# Groq allows 8,000 tokens/min per key counting input and output, and reserves the requested output up
+# front. Keeping the prompt under this leaves room for the 1,024-token answer and a second turn inside
+# the same minute. Enforced, not advisory: over budget we drop sources first, then old history.
+MAX_PROMPT_TOKENS = 3500
+
+
+def _approx_tokens(text: str) -> int:
+    return len(text) // 4  # good enough for budgeting; exact counting would need the model's tokenizer
+
 SYSTEM_PROMPT = """You are an empathetic, highly capable clinical assistant supporting patients and medical professionals.
 
 Rules:
@@ -53,16 +62,38 @@ def _strip_disclaimer(text: str) -> str:
     return text.split("\n---\n")[0].strip()
 
 
+def _fit_budget(chunks: list[dict], history: list[tuple[str, str]], question: str) -> tuple[list[dict], list[tuple[str, str]]]:
+    """Trim to the prompt budget: lowest-ranked sources go first, then the oldest turns.
+
+    Sources are ordered best-first, so dropping from the end costs the least. History goes only after
+    sources, because a follow-up that loses its own context becomes unanswerable.
+    """
+    fixed = _approx_tokens(SYSTEM_PROMPT) + _approx_tokens(question)
+    while chunks or history:
+        used = fixed + _approx_tokens(_format_sources(chunks)) + sum(_approx_tokens(c) for _, c in history)
+        if used <= MAX_PROMPT_TOKENS:
+            break
+        if len(chunks) > 1:
+            chunks = chunks[:-1]
+        elif history:
+            history = history[1:]
+        else:
+            break  # one source and no history: send it even if long, truncation is the LLM's problem
+    return chunks, history
+
+
 def build_messages(question: str, retrieved: Retrieved, history: Sequence[tuple[str, str]] = (),
                    user_image: str | None = None) -> list:
-    messages = [SystemMessage(content=SYSTEM_PROMPT)]
+    recent = [(role, _strip_disclaimer(content) if role != "user" else content)
+              for role, content in list(history)[-HISTORY_TURNS:]]
+    chunks, recent = _fit_budget(list(retrieved.chunks), recent, question)
 
-    for role, content in list(history)[-HISTORY_TURNS:]:
-        messages.append(HumanMessage(content=content) if role == "user"
-                        else AIMessage(content=_strip_disclaimer(content)))
+    messages = [SystemMessage(content=SYSTEM_PROMPT)]
+    for role, content in recent:
+        messages.append(HumanMessage(content=content) if role == "user" else AIMessage(content=content))
 
     # Sources first, question last: the model reads the evidence before it starts composing
-    parts = [{"type": "text", "text": f"<sources>\n{_format_sources(retrieved.chunks)}\n</sources>\n\nQuestion: {question}"}]
+    parts = [{"type": "text", "text": f"<sources>\n{_format_sources(chunks)}\n</sources>\n\nQuestion: {question}"}]
     if user_image:
         parts.append({"type": "image_url", "image_url": {"url": user_image}})
     messages.append(HumanMessage(content=parts))
