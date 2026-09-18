@@ -6,12 +6,12 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 5 (production platform). **Auth is explicitly out of scope** — owner's call, revisit later.
+**Current phase:** Phase 5, deliberately trimmed. The owner's goal is a **showcase that demonstrates production concepts**, not a deployment to run. So Phase 5 = the parts that show judgement in ~150 lines; the infrastructure parts are documented with triggers instead of built.
 **Phase 4 is done**: tracing, dataset, experiments and the feedback loop all live. Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
 **Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** 5.1 Postgres + Alembic, then 5.3 background ingestion, then hardening (5.6) and a load test (5.8).
+**Next step:** Phase 6 (LangGraph agentic RAG), the last phase with anything to build.
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -657,6 +657,18 @@ backend/app/rag/
 | Hosted embedding/rerank APIs | No infrastructure, per-call cost, data leaves. Pick them if the bake-offs choose hosted models. |
 
 ---
+
+
+- **2026-09-18: Phase 5, trimmed to what a showcase needs.** Owner: "let's not complicate stuff... I just want to showcase a good application so others know I have learned production concepts."
+  - **Built** (no new services): structlog JSON logging with a request id per turn (returned as `X-Request-ID`), slowapi rate limiting (20 chat requests/min per IP), `/ready` that checks Qdrant *and* the database and returns 503 when it can't serve, a 2,000-char question cap, and CORS narrowed from `"*"` to explicit origins.
+  - **Bug found by testing routes over HTTP rather than importing them:** `chat/stream` returned `None` because its `return StreamingResponse(...)` had ended up after the feedback endpoint. Shipped in the 4.5 commit, fixed here. Lesson: import checks don't exercise routes.
+  - **Deliberately NOT built, each with a trigger:**
+    - *Postgres (Neon) + Atlas migrations* — trigger: a second process writes. Today one API process does; SQLite on a volume is correct. Atlas over Alembic when it happens: declarative, reads the SQLAlchemy models, no migration-file bookkeeping.
+    - *Taskiq + Redis background ingestion* — trigger: uploads get enabled for admins. Ingestion is an admin CLI, so a queue would serve no one. (Packages were installed, then removed.)
+    - *Redis answer caching* — trigger: repeated questions measured in traces.
+    - *k6 load test* — trigger: someone actually deploys this for users.
+    - *nginx same-origin proxy* — unnecessary now that CORS lists explicit origins.
+  - Knowing when **not** to add infrastructure is itself the production concept worth showing.
 
 ## Phase 6: Agentic RAG (LangGraph)
 
