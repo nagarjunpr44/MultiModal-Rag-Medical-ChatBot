@@ -6,12 +6,12 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 4. Answer-quality eval + evaluators built and already paying for themselves; tracing decorators in place.
-**Blocked on you:** add `LANGSMITH_API_KEY` (and `LANGSMITH_TRACING=true`, `LANGSMITH_PROJECT=medibot`) to `.env` to finish 4.1/4.2/4.5. Everything else in Phase 4 runs without it. Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
+**Current phase:** Phase 5 (production platform). **Auth is explicitly out of scope** — owner's call, revisit later.
+**Phase 4 is done**: tracing, dataset, experiments and the feedback loop all live. Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
 **Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** Phase 5 (Postgres, auth, async ingestion, hardening) while LangSmith waits on the key.
+**Next step:** 5.1 Postgres + Alembic, then 5.3 background ingestion, then hardening (5.6) and a load test (5.8).
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -594,13 +594,22 @@ backend/app/rag/
   - **Groq limits, measured:** 1,000 output tokens/min per key, and a request asking for more than what remains is rejected — so `max_tokens=1024` failed under load; now 700. The two account keys have **separate** budgets, so failover really does double capacity.
   - Judge lesson: it first marked fixed safety scripts "ungrounded" for having no sources. The prompt now says app boilerplate and emergency scripts are not medical claims.
 
+
+- **2026-09-18: Phase 4 complete.** LangSmith key arrived, so the rest went in:
+  - Settings mirror `LANGSMITH_*` into the environment, so tracing works from the API *and* from scripts (a trace showed `hybrid_retrieve` 10.9 s cold, `ChatGroq` 1.2 s).
+  - `evals/langsmith_eval.py --sync` pushes golden.jsonl as the **medibot-golden** dataset (94 examples); `--limit N --name X` runs it as a comparable experiment with 4 code evaluators + an OpenAI judge, at concurrency 1 because Groq's output budget is the bottleneck.
+  - First experiment (n=10): answers_question 100%, follows_expectation 100%, grounded 80%, disclaimer 100%, refusal_correct 100%.
+  - Caught an evaluator bug on the first run: `refusal_correct` counted every question without gold pages as "should refuse", which is wrong for safety and ambiguous items. Dataset examples now carry their type and the evaluator abstains where refusal isn't the right behaviour.
+  - **4.5 feedback loop:** every answer carries its trace id to the client; thumbs up/down in the UI attaches `user_rating` to that run, so poor answers can be replayed and promoted into the golden set.
+  - **CI gate (4.4) not built:** it needs Qdrant + model downloads + secrets in CI. Local `evals/retrieval_eval.py` covers regressions for now; revisit when the repo has CI.
+
 ## Phase 5: Production platform (many users)
 
 **Goal:** stateless API replicas, safe multi-user data, background ingestion, safety behavior you can defend.
 
 ### Steps
 - [ ] **5.1 Postgres + Alembic** (users, sessions, messages, documents, figure descriptions, jobs); one-time SQLite migration.
-- [ ] **5.2 Auth:** an OIDC provider (Auth0/Clerk/Cognito/Keycloak/Supabase) → FastAPI verifies the JWT; every session/message carries a `user_id`; an `admin` role manages documents.
+- [~] **5.2 Auth — OUT OF SCOPE** (owner: "don't include auth, we can look into it later"). Consequences to keep in mind: sessions stay global, uploads stay behind `ALLOW_UPLOADS`, and the app should not be exposed publicly until this is revisited.
 - [ ] **5.3 Async ingestion:** admin upload → object storage → registry row `queued` → Procrastinate job → worker runs the Phase 1 `ingest()` → `GET /documents/{key}` status + UI progress.
   - **Human approval before a document goes live** (Lucian's human-in-the-loop, applied to the only irreversible action here): uploads land as `pending_review`; an admin approves before the chunks become searchable.
 - [ ] **5.10 Caching (Redis), with medical guardrails:**
