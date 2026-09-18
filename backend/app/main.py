@@ -5,10 +5,12 @@ from app.core.config import settings
 import uvicorn
 
 from app.api.routes import chat, upload, sessions
-from app.db.database import engine, Base
+from app.db.database import Base, engine, ensure_columns
 
-# Create DB tables (models are registered by the route imports above)
+# Create DB tables (models are registered by the route imports above), then add any column a model
+# gained since this database was created
 Base.metadata.create_all(bind=engine)
+ensure_columns()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -35,6 +37,10 @@ app.mount("/documents", StaticFiles(directory=settings.raw_dir), name="documents
 # Figures cropped at ingest, served by content hash so a cited figure can be shown next to the answer
 settings.figures_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/figures", StaticFiles(directory=settings.figures_dir), name="figures")
+
+# Images users attached to a question, so reloading a conversation shows them again
+settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=settings.uploads_dir), name="uploads")
 
 @app.get("/health")
 async def health_check():

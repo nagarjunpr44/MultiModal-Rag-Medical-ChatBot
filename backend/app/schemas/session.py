@@ -15,6 +15,7 @@ class MessageResponse(BaseModel):
     content: str
     created_at: datetime
     citations: List[Citation] = []
+    image: str | None = None  # stored upload filename; the UI loads it from /uploads
 
     @field_validator("citations", mode="before")
     @classmethod

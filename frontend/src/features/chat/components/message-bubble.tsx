@@ -25,7 +25,8 @@ export function MessageBubble({ message: msg }: { message: Message }) {
         )}>
           {msg.image && (
             <img
-              src={msg.image}
+              /* a fresh message carries a data URL; one loaded from history carries a stored filename */
+              src={msg.image.startsWith("data:") ? msg.image : `${DOCS_BASE_URL}/uploads/${msg.image}`}
               alt="Attached"
               className="max-w-[240px] max-h-[240px] rounded-lg mb-3 border border-clinical-rule dark:border-white/10 object-contain"
             />
