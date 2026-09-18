@@ -6,11 +6,11 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 3 (figures). Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
+**Current phase:** Phase 3 **done**. Next: Phase 4 (LangSmith evals + tracing). Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
 **Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** figure questions in golden v2 (3.6) to decide whether caption-only indexing is enough, then user-image handling (3.5).
+**Next step:** Phase 4.1–4.2, tracing plus the golden set as a LangSmith dataset.
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -537,6 +537,15 @@ backend/app/rag/
   - The image is attached to the LLM **only when the top-scoring chunk is a figure** (1,794 of 3,500 prompt tokens), capped at one figure per answer. Cited figures render as thumbnails from a new `/figures` mount.
   - Adding 723 figure chunks cost ~2 points of text hit@3 (89% → 87%); at top-5 it is 94% either way, and the figure cap makes no measurable difference — kept as cheap insurance.
   - **3.2 VLM figure descriptions: not built.** Trigger: figure questions in golden v2 showing caption-only retrieval fails. ~723 Groq vision calls at 8k tokens/min would take hours, so it would run offline on another provider.
+
+
+- **2026-09-18: Phase 3 finished.**
+  - **Golden v2: 94 items** (figure 14, multi_hop 3, ambiguous 3, relational 2, adversarial 3 added). Multi-part questions only count as a hit when **every** gold page is retrieved.
+  - **Figure retrieval, captions only: dense 93% hit@3, pool 100%.** So **3.2 (vision-model descriptions of 723 figures) is closed as unnecessary**, not deferred — the free version measured well enough. Worth noting: the reranker scores figures *worse* than dense search does (86% vs 93%), because caption chunks are short.
+  - Multi-hop (n=3): every gold page retrieved by top-3. Weak evidence, but no sign yet that Phase 6 decomposition is needed.
+  - **3.5 user images:** validated by content (not by the client's claim), re-encoded to PNG so EXIF/GPS never reaches disk or the model, capped at 1600px, stored by content hash, and re-shown after a reload. Non-images and script bytes are rejected.
+  - Added a startup column-adder as a stand-in for migrations; Alembic replaces it in Phase 5.
+  - All-question retrieval on v2: rerank hit@3 87%, hit@10 99%, pool 100%; follow-ups 88%; abstention 94% answered / 90% refused.
 
 ## Phase 4: Evals and tracing with LangSmith
 
