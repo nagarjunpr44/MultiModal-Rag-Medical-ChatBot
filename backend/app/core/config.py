@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,6 +24,13 @@ class Settings(BaseSettings):
 
     # Anonymous uploads write straight into the prompt's knowledge base; keep off until auth exists (Phase 5)
     ALLOW_UPLOADS: bool = False
+
+    # LangSmith tracing. Read here so the values reach os.environ below: LangChain and @traceable look
+    # them up there, and .env alone would only reach pydantic.
+    LANGSMITH_API_KEY: str = ""
+    LANGSMITH_TRACING: str = "false"
+    LANGSMITH_PROJECT: str = "medibot"
+    LANGSMITH_ENDPOINT: str = ""
 
     # Embedding model. Overridable by env so a bake-off is one command per candidate: each tag gets its own
     # collection, and the winner is promoted by moving the alias (index.promote).
@@ -69,5 +77,14 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+# Tracing is configured through the environment by LangChain, so mirror the settings into it once.
+if settings.LANGSMITH_API_KEY:
+    os.environ.setdefault("LANGSMITH_API_KEY", settings.LANGSMITH_API_KEY)
+    os.environ.setdefault("LANGSMITH_TRACING", settings.LANGSMITH_TRACING)
+    os.environ.setdefault("LANGSMITH_PROJECT", settings.LANGSMITH_PROJECT)
+    if settings.LANGSMITH_ENDPOINT:
+        os.environ.setdefault("LANGSMITH_ENDPOINT", settings.LANGSMITH_ENDPOINT)
+
 settings.raw_dir.mkdir(parents=True, exist_ok=True)
 settings.images_dir.mkdir(parents=True, exist_ok=True)
