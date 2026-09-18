@@ -1,7 +1,41 @@
+import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { DOCS_BASE_URL } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { sendFeedback } from "../api";
 import type { Message } from "../types";
+
+/** Thumbs up/down: attaches a rating to this answer's trace so poor answers can be found later. */
+function Rating({ runId }: { runId: string }) {
+  const [rated, setRated] = useState<boolean | null>(null);
+
+  const rate = (helpful: boolean) => {
+    setRated(helpful); // optimistic: a failed rating shouldn't interrupt the conversation
+    sendFeedback(runId, helpful).catch((err) => console.error("feedback failed", err));
+  };
+
+  if (rated !== null) {
+    return <span className="text-[11px] text-clinical-ink/40 dark:text-zinc-600">Thanks for the feedback</span>;
+  }
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        onClick={() => rate(true)}
+        aria-label="This answer was helpful"
+        className="text-[13px] px-1.5 py-0.5 rounded hover:bg-clinical-scrub/10 dark:hover:bg-emerald-400/10 transition-colors"
+      >
+        👍
+      </button>
+      <button
+        onClick={() => rate(false)}
+        aria-label="This answer was not helpful"
+        className="text-[13px] px-1.5 py-0.5 rounded hover:bg-clinical-scrub/10 dark:hover:bg-emerald-400/10 transition-colors"
+      >
+        👎
+      </button>
+    </div>
+  );
+}
 
 export function MessageBubble({ message: msg }: { message: Message }) {
   return (
@@ -39,6 +73,11 @@ export function MessageBubble({ message: msg }: { message: Message }) {
           )}>
             <ReactMarkdown>{msg.content}</ReactMarkdown>
           </div>
+          {msg.role === 'assistant' && msg.run_id && (
+            <div className="mt-3 flex justify-end">
+              <Rating runId={msg.run_id} />
+            </div>
+          )}
           {msg.role === 'assistant' && msg.citations && msg.citations.length > 0 && (
             <div className="mt-3 pt-3 border-t border-clinical-rule dark:border-white/10 flex flex-wrap items-center gap-2">
               <span className="text-[10px] uppercase font-bold tracking-widest text-clinical-ink/40 dark:text-zinc-600">Sources</span>

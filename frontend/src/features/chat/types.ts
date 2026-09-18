@@ -10,6 +10,8 @@ export interface Message {
   content: string;
   citations?: Citation[];
   image?: string;
+  /** LangSmith trace id, used to attach feedback to this exact answer. */
+  run_id?: string;
 }
 
 export interface ChatSession {
@@ -23,5 +25,6 @@ export interface ChatSession {
 export interface StreamEvent {
   content?: string;
   citations?: Citation[];
+  run_id?: string;
   error?: string;
 }

@@ -70,7 +70,7 @@ export function useChat({ onNavigate }: { onNavigate?: () => void } = {}) {
       setIsStreaming(true);
       let firstChunkReceived = false;
 
-      for await (const { content, citations, error } of api.streamChat({ query: text, session_id: sessionId, image })) {
+      for await (const { content, citations, run_id, error } of api.streamChat({ query: text, session_id: sessionId, image })) {
         if (error) {
           // The backend failed after the stream opened; surface it instead of stopping silently
           setMessages((prev) => [...prev, { role: "assistant", content: `⚠️ ${error}` }]);
@@ -85,7 +85,7 @@ export function useChat({ onNavigate }: { onNavigate?: () => void } = {}) {
             updateLastMessage((msg) => ({ ...msg, content: msg.content + content }));
           }
         } else if (citations) {
-          updateLastMessage((msg) => ({ ...msg, citations }));
+          updateLastMessage((msg) => ({ ...msg, citations, run_id }));
         }
       }
     } catch (error) {

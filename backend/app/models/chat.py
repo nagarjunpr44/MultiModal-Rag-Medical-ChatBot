@@ -25,6 +25,7 @@ class ChatMessage(Base):
     content = Column(Text)
     image = Column(String, nullable=True)  # stored upload filename, so a reload can show it again
     citations = Column(Text, nullable=True)  # JSON-encoded list of {"source", "page"}
+    run_id = Column(String, nullable=True)  # LangSmith trace id, so feedback can be attached later
     created_at = Column(DateTime, default=datetime.utcnow)
 
     session = relationship("ChatSession", back_populates="messages")

@@ -4,10 +4,13 @@ from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
+from langsmith import Client
+
+from app.core.config import settings
 from app.db.database import get_db
 from app.models.chat import ChatMessage
 from app.rag import images
-from app.schemas.chat import ChatRequest, ChatResponse
+from app.schemas.chat import ChatRequest, ChatResponse, FeedbackRequest
 from app.services.rag_service import rag_service
 
 router = APIRouter()
@@ -54,7 +57,7 @@ def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
         db.commit()
 
     def event_stream():
-        answer, citations = [], []
+        answer, citations, run_id = [], [], None
         try:
             # Citations are known only once the answer is written: they come from its [n] markers
             # Send the re-encoded copy, never the bytes the client supplied
@@ -63,9 +66,11 @@ def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
                 if kind == "content":
                     answer.append(payload)
                     yield f"data: {json.dumps({'content': payload})}\n\n"
+                elif kind == "run_id":
+                    run_id = payload  # the client returns this with a thumbs up/down
                 else:
                     citations = payload
-                    yield f"data: {json.dumps({'citations': citations})}\n\n"
+                    yield f"data: {json.dumps({'citations': citations, 'run_id': run_id})}\n\n"
         except Exception as exc:
             # The response is already a 200 by now, so failures have to travel as an event
             print(f"stream failed: {exc}")
@@ -73,7 +78,25 @@ def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
             return  # leave the turn unsaved rather than storing half an answer
 
         if request.session_id:
-            db.add(ChatMessage(session_id=request.session_id, role="assistant", content="".join(answer), citations=json.dumps(citations)))
+            db.add(ChatMessage(session_id=request.session_id, role="assistant", content="".join(answer),
+                               citations=json.dumps(citations), run_id=run_id))
             db.commit()
+
+
+@router.post("/feedback")
+def feedback_endpoint(request: FeedbackRequest):
+    """Attach a thumbs up/down to the trace that produced an answer.
+
+    This is the loop that turns real use into eval data: a thumbs-down in LangSmith can be replayed,
+    inspected chunk by chunk, and promoted into the golden set.
+    """
+    if not settings.LANGSMITH_API_KEY:
+        raise HTTPException(status_code=503, detail="Feedback needs LangSmith to be configured.")
+    try:
+        Client().create_feedback(run_id=request.run_id, key="user_rating",
+                                 score=1 if request.helpful else 0, comment=request.comment)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Could not record feedback: {exc}")
+    return {"status": "recorded"}
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")

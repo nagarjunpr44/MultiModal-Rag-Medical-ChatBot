@@ -21,7 +21,7 @@ def get_db():
 # Columns added after a database was first created. create_all() only creates missing TABLES, so an
 # existing medibot.db would keep the old shape and every query would fail.
 # ponytail: a stand-in for migrations; Phase 5 replaces this with Alembic when Postgres lands.
-ADDED_COLUMNS = {"chat_messages": {"image": "VARCHAR"}}
+ADDED_COLUMNS = {"chat_messages": {"image": "VARCHAR", "run_id": "VARCHAR"}}
 
 
 def ensure_columns() -> None:

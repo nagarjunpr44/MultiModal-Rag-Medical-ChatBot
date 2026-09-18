@@ -19,6 +19,10 @@ export const uploadDocument = (file: File) => {
   return apiClient.post("/upload", formData);
 };
 
+/** Records a thumbs up/down against the LangSmith trace that produced an answer. */
+export const sendFeedback = (runId: string, helpful: boolean) =>
+  apiClient.post("/feedback", { run_id: runId, helpful });
+
 /** POSTs a question and yields parsed SSE events as they arrive. */
 export async function* streamChat(body: {
   query: string;
