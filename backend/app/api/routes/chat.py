@@ -1,12 +1,13 @@
 import json
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from langsmith import Client
 
 from app.core.config import settings
+from app.core.limits import limiter
 from app.db.database import get_db
 from app.models.chat import ChatMessage
 from app.rag import images
@@ -31,29 +32,35 @@ def chat_endpoint(request: ChatRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/chat/stream")
-def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_CHAT)
+def chat_stream_endpoint(request: Request, body: ChatRequest, db: Session = Depends(get_db)):
     """
     Receives a medical query and returns a Server-Sent Events (SSE) stream: one
     `{"content"}` event per token, then exactly one `{"citations"}` event.
     User and assistant messages are persisted to the session when one is given.
+
+    Rate limited per IP: one client shouldn't be able to spend the whole LLM budget.
+    (slowapi needs the parameter to be named `request`, hence the body being `body`.)
     """
+    if len(body.query) > settings.MAX_QUESTION_CHARS:
+        raise HTTPException(status_code=413, detail="That question is too long.")
     # Validate and store an attached image before anything else touches it (EXIF is stripped here)
     stored_image = None
-    if request.image:
+    if body.image:
         try:
-            stored_image = images.store_data_url(request.image)
+            stored_image = images.store_data_url(body.image)
         except images.ImageRejected as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
     history = []
-    if request.session_id:
+    if body.session_id:
         history = [
             (m.role, m.content)
             for m in db.query(ChatMessage)
-            .filter(ChatMessage.session_id == request.session_id)
+            .filter(ChatMessage.session_id == body.session_id)
             .order_by(ChatMessage.created_at)
         ]
-        db.add(ChatMessage(session_id=request.session_id, role="user", content=request.query, image=stored_image))
+        db.add(ChatMessage(session_id=body.session_id, role="user", content=body.query, image=stored_image))
         db.commit()
 
     def event_stream():
@@ -62,7 +69,7 @@ def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
             # Citations are known only once the answer is written: they come from its [n] markers
             # Send the re-encoded copy, never the bytes the client supplied
             image = images.as_data_url(stored_image) if stored_image else None
-            for kind, payload in rag_service.stream_answer(question=request.query, history=history, image=image):
+            for kind, payload in rag_service.stream_answer(question=body.query, history=history, image=image):
                 if kind == "content":
                     answer.append(payload)
                     yield f"data: {json.dumps({'content': payload})}\n\n"
@@ -77,10 +84,12 @@ def chat_stream_endpoint(request: ChatRequest, db: Session = Depends(get_db)):
             yield f"data: {json.dumps({'error': 'Generation failed. Please try again.'})}\n\n"
             return  # leave the turn unsaved rather than storing half an answer
 
-        if request.session_id:
-            db.add(ChatMessage(session_id=request.session_id, role="assistant", content="".join(answer),
+        if body.session_id:
+            db.add(ChatMessage(session_id=body.session_id, role="assistant", content="".join(answer),
                                citations=json.dumps(citations), run_id=run_id))
             db.commit()
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @router.post("/feedback")
@@ -98,5 +107,3 @@ def feedback_endpoint(request: FeedbackRequest):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Could not record feedback: {exc}")
     return {"status": "recorded"}
-
-    return StreamingResponse(event_stream(), media_type="text/event-stream")

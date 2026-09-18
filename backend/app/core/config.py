@@ -25,6 +25,13 @@ class Settings(BaseSettings):
     # Anonymous uploads write straight into the prompt's knowledge base; keep off until auth exists (Phase 5)
     ALLOW_UPLOADS: bool = False
 
+    # Same-origin behind nginx in production, so this only needs the dev server's origin
+    CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
+    LOG_JSON: bool = False  # true in production: one JSON line per event, for log search
+    RATE_LIMIT_CHAT: str = "20/minute"  # per IP; Groq's own budget is the real ceiling
+    MAX_QUESTION_CHARS: int = 2000
+    REDIS_URL: str = "redis://localhost:6379"  # Taskiq broker for background ingestion
+
     # LangSmith tracing. Read here so the values reach os.environ below: LangChain and @traceable look
     # them up there, and .env alone would only reach pydantic.
     LANGSMITH_API_KEY: str = ""
@@ -47,6 +54,10 @@ class Settings(BaseSettings):
 
     # .env sits at the repo root, shared with docker-compose; resolved absolutely so CWD doesn't matter.
     model_config = SettingsConfigDict(env_file=BACKEND_DIR.parent / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
 
     @property
     def raw_dir(self) -> Path:
