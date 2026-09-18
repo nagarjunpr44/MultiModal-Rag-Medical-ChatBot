@@ -10,7 +10,11 @@ from langchain_groq import ChatGroq
 from app.core.config import settings
 
 ANSWER_MODEL = "qwen/qwen3.8-27b"  # vision-capable; qwen3.6 was retired
-ANSWER_MAX_TOKENS = 1024  # longest stored answer is ~900 tokens; the limiter counts requested tokens up front
+# Groq's on-demand tier allows 1,000 OUTPUT tokens/min per key, and rejects a request whose requested
+# max_tokens exceeds what is left in the window. Asking for 1024 therefore failed as soon as any budget
+# had been used. 700 fits more answers into a minute and still covers a long reply.
+# Measured 2026-09-18: the two account keys have separate budgets, so the fallback doubles capacity.
+ANSWER_MAX_TOKENS = 700
 
 
 def _groq(model: str, max_tokens: int, api_key: str, max_retries: int) -> ChatGroq:

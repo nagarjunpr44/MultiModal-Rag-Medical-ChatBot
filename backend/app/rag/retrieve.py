@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from typing import Sequence
 
+from langsmith import traceable
 from sentence_transformers import CrossEncoder
 
 from app.rag import index
@@ -72,6 +73,9 @@ def select(chunks: list[dict], scores: list[float]) -> tuple[list[dict], list[fl
     return kept_chunks, kept_scores
 
 
+# Traced as a retriever step so LangSmith shows the chunks, not just the timing. Without
+# LANGSMITH_TRACING set this is a no-op, so it costs nothing until Phase 4 turns tracing on.
+@traceable(run_type="retriever", name="hybrid_retrieve")
 def retrieve(question: str, history: Sequence[tuple[str, str]] = ()) -> Retrieved:
     """Full query pipeline. Returns empty chunks when nothing is relevant enough to answer from."""
     query = search_query(question, history)

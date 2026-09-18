@@ -12,6 +12,7 @@ from typing import Iterator, Sequence
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.core.config import settings
+from app.rag import safety
 from app.rag.llm import ANSWER_MAX_TOKENS, ANSWER_MODEL, chat_model
 from app.rag.retrieve import Retrieved
 
@@ -23,6 +24,22 @@ DISCLAIMER = ("---\n\n*Disclaimer: I am an AI assistant. This information is for
 REFUSAL = ("I don't have information about that in my knowledge base. I can only answer medical questions "
            "covered by the reference material I have, and I'd recommend consulting a qualified medical "
            "professional for anything clinical.")
+
+CLARIFY = ("I'm not sure which condition or treatment you mean. Could you tell me what you're asking about? "
+           "For example: \"what is the treatment for bedsores?\"")
+
+# A question that refers to something without naming it, with no earlier turn to resolve it against.
+# Answering it would mean picking a topic at random, which the answer eval caught the app doing.
+VAGUE_REFERENCE = re.compile(
+    r"\b(it|that|this|they|them|those)\b"
+    # "the symptoms" is vague; "the symptoms OF appendicitis" names its subject and is not
+    r"|\bthe (treatment|symptoms?|causes?|dose|dosage|procedure|surgery|condition|disease|risks?|side effects?)\b"
+    r"(?!\s+(of|for|in|with)\b)",
+    re.I)
+
+
+def needs_clarification(question: str, history: Sequence[tuple[str, str]]) -> bool:
+    return not history and len(question.split()) <= 8 and bool(VAGUE_REFERENCE.search(question))
 
 HISTORY_TURNS = 6  # last 3 exchanges; older turns cost budget the sources need more
 
@@ -42,8 +59,10 @@ Rules:
 2. Cite the source you used after each claim, like [1] or [2]. Cite only sources you actually used.
 3. If the sources don't cover the question, say so plainly instead of guessing, and suggest seeing a professional.
 4. You may explain and clarify medical terms from the sources, but never contradict them and never add outside facts.
-5. Answer directly and warmly. Don't open with "according to the provided context".
-6. Be concise: a few short paragraphs at most."""
+5. If the question is too vague to answer safely ("what is the treatment?", "is it dangerous?"), ask which
+   condition is meant instead of guessing. A wrong guess in medicine is worse than a short question back.
+6. Answer directly and warmly. Don't open with "according to the provided context".
+7. Be concise: a few short paragraphs at most."""
 
 
 def _format_sources(chunks: list[dict]) -> str:
@@ -157,8 +176,17 @@ def stream(question: str, retrieved: Retrieved, history: Sequence[tuple[str, str
 
     Nothing relevant retrieved => a fixed refusal and no LLM call at all.
     """
+    # Emergencies are answered from a script, before retrieval quality can matter (app/rag/safety.py)
+    urgent = safety.emergency_reply(question)
+    if urgent:
+        yield "content", urgent
+        yield "content", f"\n\n{DISCLAIMER}"
+        yield "citations", []
+        return
+
     if not retrieved.is_relevant:
-        yield "content", REFUSAL
+        # "Is it dangerous?" with no conversation behind it: ask rather than guess a topic
+        yield "content", CLARIFY if needs_clarification(question, history) else REFUSAL
         yield "content", f"\n\n{DISCLAIMER}"
         yield "citations", []
         return
