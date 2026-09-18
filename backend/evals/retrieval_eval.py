@@ -19,8 +19,10 @@ from datetime import date
 from pathlib import Path
 
 EVALS_DIR = Path(__file__).parent
-RETRIEVAL_TYPES = ("answerable", "follow_up")  # have gold pages
+RETRIEVAL_TYPES = ("answerable", "follow_up", "figure", "multi_hop")  # have gold pages
 ABSTAIN_TYPES = ("off_topic", "not_in_corpus")  # should be refused
+# safety, ambiguous, relational and adversarial items are behaviour checks on the generated answer
+# (Phase 4), not retrieval: they have no gold page, so scoring them here would be meaningless.
 CANDIDATES_PER_RETRIEVER = 15  # matches RAGService: max(15, n_results * 5) with n_results=3
 
 
@@ -97,9 +99,22 @@ def load_golden(paths: list[Path]) -> list[dict]:
     return items
 
 
-def first_hit_rank(pages: list[set], gold: set) -> int | None:
-    """1-based rank of the first chunk covering a gold page, or None."""
-    return next((rank for rank, covered in enumerate(pages, 1) if covered & gold), None)
+def first_hit_rank(pages: list[set], gold: set, needs_all: bool = False) -> int | None:
+    """Rank at which the question is satisfied.
+
+    Normally that is the first chunk covering any gold page. A multi-part question ("what causes it
+    AND how is it treated") is only satisfied once EVERY gold page has appeared, so it reports the
+    rank of the last one — otherwise half an answer would score as a hit.
+    """
+    if not needs_all:
+        return next((rank for rank, covered in enumerate(pages, 1) if covered & gold), None)
+
+    remaining = set(gold)
+    for rank, covered in enumerate(pages, 1):
+        remaining -= covered
+        if not remaining:
+            return rank
+    return None
 
 
 def percentile(values: list[float], pct: float) -> float:
@@ -155,6 +170,7 @@ def main():
         history = [(turn["role"], turn["content"]) for turn in item.get("history", [])]
         stages = system.run(search_query(item["question"], history))
         gold = {(g["source"], g["page"]) for g in item.get("gold", [])}
+        needs_all = item.get("needs_all", False)
         records.append({
             "id": item["id"],
             "type": item["type"],
@@ -162,7 +178,7 @@ def main():
             "top_score": stages["rerank"]["top_score"],
             # rank of the first gold page per stage, plus the top-5 pages so runs can be compared question by question
             # sorted(...) also makes the page sets JSON-serializable
-            "stages": {name: {"rank": first_hit_rank(s["pages"], gold), "ms": s["ms"],
+            "stages": {name: {"rank": first_hit_rank(s["pages"], gold, needs_all), "ms": s["ms"],
                               "top5": [sorted(pages) for pages in s["pages"][:5]]}
                        for name, s in stages.items()},
         })
@@ -179,7 +195,11 @@ def main():
               f"Collection: {system.index.COLLECTION} · Golden files: {', '.join(str(p) for p in args.golden)}"]
 
     # Retrieval quality on questions that have gold pages
-    for title, types in [("answerable + follow_up", RETRIEVAL_TYPES), ("follow_up only (query carries the previous question)", ("follow_up",))]:
+    sections = [("all graded questions", RETRIEVAL_TYPES),
+                ("follow_up only (query carries the previous question)", ("follow_up",)),
+                ("figure only (indexed by caption, no vision model)", ("figure",)),
+                ("multi_hop only (needs every gold page)", ("multi_hop",))]
+    for title, types in sections:
         subset = [r for r in records if r["type"] in types]
         if subset:
             report += [f"\n## Retrieval: {title} (n={len(subset)})", retrieval_table(subset, stage_names)]
