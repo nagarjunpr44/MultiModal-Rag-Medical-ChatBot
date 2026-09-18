@@ -6,11 +6,12 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 3 **done**. Next: Phase 4 (LangSmith evals + tracing). Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
+**Current phase:** Phase 4. Answer-quality eval + evaluators built and already paying for themselves; tracing decorators in place.
+**Blocked on you:** add `LANGSMITH_API_KEY` (and `LANGSMITH_TRACING=true`, `LANGSMITH_PROJECT=medibot`) to `.env` to finish 4.1/4.2/4.5. Everything else in Phase 4 runs without it. Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
 **Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** Phase 4.1–4.2, tracing plus the golden set as a LangSmith dataset.
+**Next step:** Phase 5 (Postgres, auth, async ingestion, hardening) while LangSmith waits on the key.
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -583,6 +584,15 @@ backend/app/rag/
 | Ragas / DeepEval alone | Metric libraries, not platforms. Use them *inside* LangSmith evaluators. |
 
 ---
+
+
+- **2026-09-18: Phase 4 (local half) — `evals/answer_eval.py`.** Runs the real pipeline, then grades with code checks (cited pages, refusal, disclaimer, latency) plus an OpenAI judge (a different family from the answering model, per V2's circularity warning). It found two real defects on its first run:
+  - **the app REFUSED a described heart attack** ("crushing chest pain spreading to my left arm") because the gate found nothing relevant. Worst possible behaviour for this app.
+  - **"What is the treatment?" got an arbitrary answer** instead of a question back.
+  - Fixes: `app/rag/safety.py` (narrow red-flag patterns → fixed emergency/crisis script with local emergency numbers, **before** retrieval) and a clarification path for vague questions with no conversation behind them. Behaviour score 25% → **91%**.
+  - The safety module ships a self-check (7 must fire, 10 must not) which immediately caught two false alarms: "how do doctors treat an overdose?" and "he swallowed his tablets as directed". **Wording and criteria still need a clinician's review (5.7).**
+  - **Groq limits, measured:** 1,000 output tokens/min per key, and a request asking for more than what remains is rejected — so `max_tokens=1024` failed under load; now 700. The two account keys have **separate** budgets, so failover really does double capacity.
+  - Judge lesson: it first marked fixed safety scripts "ungrounded" for having no sources. The prompt now says app boilerplate and emergency scripts are not medical claims.
 
 ## Phase 5: Production platform (many users)
 
