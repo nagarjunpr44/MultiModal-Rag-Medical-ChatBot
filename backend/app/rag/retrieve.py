@@ -75,10 +75,13 @@ def select(chunks: list[dict], scores: list[float]) -> tuple[list[dict], list[fl
 
 # Traced as a retriever step so LangSmith shows the chunks, not just the timing. Without
 # LANGSMITH_TRACING set this is a no-op, so it costs nothing until Phase 4 turns tracing on.
-@traceable(run_type="retriever", name="hybrid_retrieve")
-def retrieve(question: str, history: Sequence[tuple[str, str]] = ()) -> Retrieved:
-    """Full query pipeline. Returns empty chunks when nothing is relevant enough to answer from."""
-    query = search_query(question, history)
+@traceable(run_type="retriever", name="search_and_rerank")
+def run_query(query: str) -> Retrieved:
+    """Search + rerank + gate for one exact query string.
+
+    Split out from retrieve() so the Phase 6 graph can run it again with a different query without
+    re-deriving anything.
+    """
     candidates = index.search(query, limit=CANDIDATE_POOL, candidates=CANDIDATE_POOL // 2)
     if not candidates:
         return Retrieved(query=query)
@@ -89,3 +92,8 @@ def retrieve(question: str, history: Sequence[tuple[str, str]] = ()) -> Retrieve
 
     chunks, kept_scores = select([point.payload for _, point in ranked], [score for score, _ in ranked])
     return Retrieved(query=query, chunks=chunks, scores=kept_scores)
+
+
+def retrieve(question: str, history: Sequence[tuple[str, str]] = ()) -> Retrieved:
+    """One-shot retrieval: build the query from the conversation, then search once."""
+    return run_query(search_query(question, history))
