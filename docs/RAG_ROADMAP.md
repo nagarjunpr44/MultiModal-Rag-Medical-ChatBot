@@ -6,12 +6,15 @@
 
 ## ▶ Progress (read this first)
 
-**Current phase:** Phase 5, deliberately trimmed. The owner's goal is a **showcase that demonstrates production concepts**, not a deployment to run. So Phase 5 = the parts that show judgement in ~150 lines; the infrastructure parts are documented with triggers instead of built.
+**Current phase:** All phases done. Phase 6 was built, measured and **rejected** — the app stays one-shot.
+**If you pick this up later:** re-run `evals/retrieval_eval.py` first to confirm nothing drifted, then read the triggers in Phase 5 and Phase 7 before adding anything.
+
+**Phase 5 was deliberately trimmed.** The owner's goal is a **showcase that demonstrates production concepts**, not a deployment to run. So Phase 5 = the parts that show judgement in ~150 lines; the infrastructure parts are documented with triggers instead of built.
 **Phase 4 is done**: tracing, dataset, experiments and the feedback loop all live. Phase 2 done apart from parent expansion (deferred: retrieval already reaches 100% hit@10; its benefit is answer completeness, which the Phase 4 generation eval will measure).
 **Models are frozen** — no further embedder/reranker comparisons unless the eval proves a stage is capping quality.
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
-**Next step:** Phase 6 (LangGraph agentic RAG), the last phase with anything to build.
+**Next step:** nothing is queued. Optional, each gated: golden-set growth from real thumbs-down traces, Phase 7 GraphRAG (only if relational questions fail), or the Phase 5 triggers when this is actually deployed.
 **Also open:** immediate fixes 2–5.
 
 ### How to use this checklist
@@ -707,6 +710,19 @@ START → route ─┬─ smalltalk / out_of_scope ─────────�
 | CrewAI and other multi-agent frameworks | Multiple agents aren't needed for single-domain Q&A. |
 
 ---
+
+
+- **2026-09-18: Phase 6 built, measured, rejected.** A LangGraph workflow that retries a weak search with a keyword-only query (`evals/experiments/agentic_retry.py`, runnable).
+
+  | | answered | correct page sent | off-topic refused |
+  |---|---|---|---|
+  | one-shot pipeline | 94% | 85% | 9/10 |
+  | graph with retry | 94% | 85% | **8/10** |
+
+  - No gain, and it **weakens refusal**: the broadened query finds something plausible for "who won the 2022 world cup" and clears the gate. Retrieval already puts a correct page in the pool for 100% of graded questions, so there was nothing for a retry to rescue.
+  - Kept as a runnable experiment rather than shipped machinery. Re-run it if the corpus grows and retrieval starts missing — the retry could start paying then.
+  - `retrieve.run_query()` was split out of `retrieve()` so any experiment can re-run a search without re-deriving the query.
+  - **Multi-agent, tool-calling loops and decomposition were not attempted**: the eval shows multi-hop questions already retrieve every required page at top-3, so there is no failure for them to fix.
 
 ## Phase 7 (optional): advanced, only if the eval asks for it
 
