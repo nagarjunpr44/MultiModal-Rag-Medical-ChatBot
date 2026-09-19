@@ -15,7 +15,7 @@
 
 **Previous:** Phase 1 done and committed (hit@3 76% → 83%, ceiling 80% → 96%, MedEmbed promoted, legacy Chroma path deleted).
 **Next step:** nothing is queued. Optional, each gated: golden-set growth from real thumbs-down traces, Phase 7 GraphRAG (only if relational questions fail), or the Phase 5 triggers when this is actually deployed.
-**Also open:** immediate fixes 2–5.
+**Also open:** immediate fix 5 (Docling CPU timing).
 
 ### How to use this checklist
 - Tick `- [x]` as soon as an item is done. Partly done items stay `[ ]` with a short "→ status" note.
@@ -24,6 +24,13 @@
 - Don't delete decision tables when ticking. They explain *why*.
 
 ### Log
+- **2026-09-19: UI, avatar bubbles restored (owner preference).** Supersedes the "no avatars / plain prose" part of the 2026-09-18 frontend note below. Each message again has a round doctor/user head (`public/doctor_icon.png`, `user_icon.png`), the user's turn is a solid accent bubble and the assistant's a bordered card, rebuilt on the same design tokens so light and dark both work. The empty state lost its "Ask the reference books" heading and "drawn from the indexed textbooks" paragraph: the app should read as a medical assistant, not a book search. Copy, rating, retry, source pills and the disclaimer footnote are unchanged. No retrieval change, so no eval run. `.gitignore` now ignores `.claude/worktrees/` and `.claude/settings.local.json`.
+- **2026-09-18: production-readiness review, quick wins.** Re-ran the retrieval eval first: identical to golden-v2 (rerank hit@3 87% · hit@5 93% · hit@10 99%; abstention 94% / 90%), nothing drifted.
+  - **Backend:** removed the non-streaming `/api/chat` route (it had no rate limit, no length cap, no image validation, and no caller); the stream error path and upload failures now log through structlog with the request id and return generic messages instead of `str(exc)`; `httpx` per-call log lines silenced; sentence-transformers progress bars off; Docling imported lazily inside the upload handler (boot no longer pays for it); new `GET /api/config` (`uploads_enabled`, `feedback_enabled`) and `GET /api/documents` (indexed books) for the UI.
+  - **Dependencies / image:** `requirements.txt` is now runtime-only and pinned to the tested versions, with CPU-only torch from the PyTorch index (the PyPI Linux wheel bundles CUDA, several GB); eval tooling moved to `requirements-evals.txt` and a `[dependency-groups] evals` in `pyproject.toml`; chromadb, open-clip, torchvision, streamlit, ragas, rank_bm25, langchain, langchain-community, vertexai dropped. The Dockerfile pre-downloads MedEmbed, the reranker and the chunking tokenizer so a fresh container answers offline.
+  - **Frontend:** redesigned. Token-based palette (one teal accent, cool neutrals, light + dark set before first paint), IBM Plex Sans/Mono, no serif, no AI-generated avatars; sessions grouped by day with inline delete confirmation; indexed books shown in the sidebar; composed empty state with example questions; assistant answers as plain prose with a citation chip per page, copy + rating actions, and the disclaimer as a footnote; thinking indicator, streaming caret, stop button (AbortController), inline error rows with retry; 429/413/400/network failures now show what happened instead of "Failed to connect"; PDF upload button only renders when `/api/config` says uploads are on; char counter near the 2,000 limit; mobile drawer. `npm audit` clean (dev-only advisories fixed); lint clean.
+  - **Docs:** README and CLAUDE.md rewritten to match the code (no more Chroma/OpenCLIP/Ragas references).
+  - **Still open from the review** (not quick wins): auth + per-user sessions (5.2), a PHI stance for LangSmith/Groq/SQLite (5.7), Groq capacity (5.8), nginx/TLS + trusting `X-Forwarded-For` for the rate limiter, client-disconnect stopping generation (2.7), CI.
 - **2026-09-17**:
   - Roadmap written and converted to this checklist.
   - **Immediate fix 1 done:** `qwen/qwen3.6-27b` was retired (404 on both accounts); switched to `qwen/qwen3.8-27b` (vision works). Added `max_tokens=1024`, `timeout=60`, and fallback to `GROQ_API_KEY2`. Verified fallback + a real streamed answer (2.9 s, 2 citations).
@@ -172,7 +179,7 @@ Model serving: embedder + reranker (TEI container or hosted API) · LLM: Groq (v
 - [x] **2. SSE error event + consistent history** (`api/routes/chat.py:47-61`, `frontend/src/features/chat/hooks/use-chat.ts:73-89`)
   - `tokens` is lazy, so LLM errors happen after HTTP 200. Emit `data: {"error": "..."}`.
   - Save the user and assistant messages together after success, in one commit.
-- [ ] **3. Don't re-ingest with the uncommitted `document_processor.py` diff.** Verified: delete-by-basename matches no legacy rows (they store absolute paths); an `add` with a duplicate ID keeps the old row; the glob deletes the image files while their rows survive. Phase 1 replaces it with a fresh Qdrant collection. → Tick when that diff is discarded or superseded.
+- [x] **3. Don't re-ingest with the uncommitted `document_processor.py` diff.** → superseded: the legacy path was deleted in Phase 1; see 1.10 for the leftover data. Verified: delete-by-basename matches no legacy rows (they store absolute paths); an `add` with a duplicate ID keeps the old row; the glob deletes the image files while their rows survive. Phase 1 replaces it with a fresh Qdrant collection. → Tick when that diff is discarded or superseded.
 - [x] **4. Anonymous uploads off:** `ALLOW_UPLOADS` (default false) checked in `api/routes/upload.py`, which now runs the Phase 1 pipeline. *(The UI button still calls it and will get a 403 — hide it in `chat-composer.tsx:45`.)*
 - [ ] **5. Time Docling on CPU** (`docling==2.126.0`): [#4174](https://github.com/docling-project/docling/issues/4174) reports ~4× slower CPU conversion from 2.123.0. Time a 50-page slice; if slow, pin `docling<2.123`.
 
@@ -306,7 +313,7 @@ Model serving: embedder + reranker (TEI container or hosted API) · LLM: Groq (v
 - [x] **1.7 Ingestion is an admin CLI:** `.venv/bin/python -m scripts.ingest_data [--file F] [--force] [--status]`. Upload stays off.
 - [x] **1.8 Read path switched.** `RAGService._retrieve_and_rerank` now calls `index.search()` + the cross-encoder; the same `(texts, citations, image_paths)` shape, so routes and prompts were untouched. Citations read `page_start` (already 1-indexed). Verified end to end: appendicitis → Gale p.355, armpit sweat → A&P p.205, world cup → refused with no citations.
 - [x] **1.9 Uploads go through the new pipeline** and are gated by `ALLOW_UPLOADS` (default off) — closes immediate fix 4. `POST /api/upload` now calls the same `ingest_file()` as the CLI, so nothing writes to Chroma any more.
-- [ ] **1.10 Delete the legacy code and data** once the current work is committed (all unused by the API now):
+- [ ] **1.10 Delete the legacy code and data** once the current work is committed → code gone in Phase 1; data still to remove: `rm -rf backend/data/chroma backend/data/images backend/data/corpus.json backend/data/evaluation_report.csv backend/data/rag_testset.csv` (nothing reads them) (all unused by the API now):
   - [ ] `app/services/document_processor.py`, `app/db/vectordb.py`
   - [ ] `data/chroma/`, `data/corpus.json` (~200MB; keep until `BaselineSystem` comparisons are no longer wanted)
   - [ ] `evals/retrieval_eval.py` `BaselineSystem`, `settings.corpus_path`

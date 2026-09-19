@@ -1,142 +1,121 @@
-# ⚕️ Medibot
+# Medibot
 
-![Architecture](https://img.shields.io/badge/Architecture-Microservices-blue)
-![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg)
-![React](https://img.shields.io/badge/React-18+-61DAFB.svg)
-![Tailwind](https://img.shields.io/badge/TailwindCSS-3.4+-38B2AC.svg)
-![SQLite](https://img.shields.io/badge/SQLite-3+-003B57.svg)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-1.5+-FCB32B.svg)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-1.5+-FCB32B.svg)
+A retrieval-augmented medical assistant that answers questions **only from indexed reference textbooks**, cites the
+page every claim came from, and refuses what the books don't cover. FastAPI + React, Qdrant Cloud, Groq.
 
-An enterprise-grade, Multi-Modal Retrieval-Augmented Generation (RAG) system designed to parse, embed, and interpret clinical medical PDFs. 
+It is a portfolio project built to learn and demonstrate production RAG practice: measured retrieval, safety
+behaviour you can audit, structured logs, rate limits, tracing and a feedback loop. It is **not** a medical device.
 
-Unlike standard text-only RAG systems, this application extracts both **text** and **embedded medical images** (like X-Rays and diagrams) from PDFs. It maps them into a shared vector space using **OpenCLIP**, and utilizes **Groq's Vision LLMs** to provide highly accurate, grounded answers based on both visual and textual context.
+## What it does
 
----
+- **Hybrid retrieval**: dense (MedEmbed) + BM25 fused with RRF inside Qdrant, then a cross-encoder rerank and a
+  calibrated relevance gate. Correct page in the top 5 for 93% of the golden set, 99% in the top 10.
+- **Grounded answers with citations**: the model cites `[n]` markers that map back to page-level sources, shown as
+  chips that deep-link into the PDF. Figures are indexed by caption and shown as thumbnails when cited.
+- **Safety first**: emergency and self-harm patterns get a fixed reply before retrieval runs; vague questions get a
+  clarifying question; off-topic questions get a refusal, never a guess; every answer carries a disclaimer.
+- **Multimodal**: attach an image (an X-ray, a report) and the vision model reads it alongside the sources.
+- **Conversation memory**: follow-ups reuse the previous question for retrieval, no rewrite model needed.
+- **Incremental ingestion**: Docling parse cached by file hash, structure-aware chunking, only changed chunks are
+  re-embedded, blue/green index swap when the embedding model changes.
+- **Operations**: JSON logs with a request id per turn, per-IP rate limits, `/health` and `/ready`, input caps,
+  LangSmith tracing with thumbs up/down feedback attached to the exact trace.
+- **Evaluation**: a curated golden set (89 questions), a retrieval eval that runs in about a minute with no LLM, and
+  an LLM-judged answer eval. Every retrieval change is compared against the last recorded baseline.
 
-## ✨ Key Features
-
-*   **True Multi-Modal Ingestion:** Automatically extracts raw images and text chunks from uploaded PDFs.
-*   **Hybrid Retrieval Pipeline:** Combines **ChromaDB / OpenCLIP** (for dense semantic search) with **BM25** (for exact keyword matching) to achieve 100% context recall.
-*   **Two-Stage Retrieval with Cross-Encoder:** Implements industry-standard re-ranking using sentence-transformers to maximize context precision and reduce LLM hallucination.
-*   **Vision-Language Model Generation:** Integrates `qwen/qwen3.6-27b` via Groq for ultra-fast, visually-aware inference.
-*   **Real-Time Streaming:** Utilizes Server-Sent Events (SSE) for ChatGPT-like instant token streaming.
-*   **Persistent Chat History:** Integrated SQLite database with SQLAlchemy to seamlessly save, manage, and resume past chat sessions.
-*   **Decoupled Microservice Architecture:** 
-    *   **Backend:** Asynchronous FastAPI handling ingestion, database sessions, and streaming inference routes.
-    *   **Frontend:** A production-ready React (Vite) SPA utilizing Tailwind CSS, Framer Motion, and Shadcn UI for a premium medical aesthetic.
-
-## 🏗️ Architecture Design
-
-A monorepo with an independently deployable backend and frontend, each with its own Dockerfile.
+## Architecture
 
 ```text
-.
-├── backend/                     # FastAPI service (Python 3.11, uv)
-│   ├── app/
-│   │   ├── main.py              # App factory: CORS, routers, /documents static mount
-│   │   ├── api/routes/          # HTTP layer: chat.py (+SSE), sessions.py, upload.py
-│   │   ├── core/config.py       # Pydantic settings; owns every filesystem path
-│   │   ├── db/                  # database.py (SQLAlchemy engine/session), vectordb.py (Chroma + OpenCLIP)
-│   │   ├── models/              # SQLAlchemy ORM tables
-│   │   ├── schemas/             # Pydantic request/response models
-│   │   └── services/            # Business logic: rag_service.py, document_processor.py
-│   ├── scripts/                 # Batch ingestion + Ragas test-set generation/evaluation
-│   ├── data/                    # Runtime state, gitignored: medibot.db, chroma/, raw/, images/, corpus.json
-│   ├── Dockerfile
-│   └── pyproject.toml / uv.lock / requirements.txt
-├── frontend/                    # React 19 + Vite + Tailwind SPA
-│   ├── src/
-│   │   ├── features/chat/       # api.ts, types.ts, hooks/use-chat.ts, components/ (page, header, sidebar, messages, composer)
-│   │   ├── components/ui/       # Shared shadcn-style primitives
-│   │   ├── hooks/               # Shared hooks (theme, textarea resize)
-│   │   └── lib/                 # api-client.ts, utils.ts
-│   └── Dockerfile               # Multi-stage build served by nginx
-├── docs/
-└── docker-compose.yml           # backend :8000 + frontend :3000, reads ./.env
+Browser (React SPA)  ──►  FastAPI  ──►  retrieve: hybrid search (Qdrant Cloud) → rerank → gate → select
+                           │            generate: numbered sources → Groq (qwen, vision) → citations from [n]
+                           │
+                           ├── SQLite: sessions, messages, document registry
+                           └── LangSmith: traces, datasets, feedback
 ```
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-*   Docker and Docker Compose installed.
-*   A [Groq API Key](https://console.groq.com/keys) (with access to vision models).
-
-### 1. Environment Setup
-Clone the repository and create your environment file:
-```bash
-git clone https://github.com/yourusername/Multi_Modal_Medical_chatbot.git
-cd Multi_Modal_Medical_chatbot
-echo "GROQ_API_KEY=your_api_key_here" > .env
+```text
+backend/
+  app/api/routes/     chat.py (SSE stream + feedback), sessions.py, documents.py, upload.py
+  app/rag/            retrieve.py, generate.py, safety.py, images.py, index.py (Qdrant), ingest.py (Docling), llm.py
+  app/core/           config.py (settings + every path), logging.py, limits.py
+  evals/              golden.jsonl, retrieval_eval.py, answer_eval.py, langsmith_eval.py, results/
+  scripts/            ingest_data.py, inspect_query.py
+frontend/src/
+  features/chat/      api.ts, hooks/use-chat.ts, components/ (page, header, sidebar, message list, composer)
+docs/RAG_ROADMAP.md   the phase-by-phase log, with numbers, of how the pipeline got here
 ```
 
-### 2. Run with Docker Compose (Recommended)
-Spin up the entire stack (FastAPI backend + React frontend + persistent `backend/data` volume) with a single command:
+## Running it
+
+Create `.env` at the repo root:
+
 ```bash
-docker-compose up --build
+GROQ_API_KEY=...        # required
+GROQ_API_KEY2=...       # optional second account, used as a fallback on rate limits
+QDRANT_URL=...          # Qdrant Cloud cluster (free tier is enough)
+QDRANT_API_KEY=...
+LANGSMITH_API_KEY=...   # optional: tracing + feedback
+LANGSMITH_TRACING=true
 ```
-*   **Frontend UI:** `http://localhost:3000`
-*   **Backend API Docs (Swagger):** `http://localhost:8000/docs`
 
-### 3. Usage
-1. Open the UI at `http://localhost:3000`.
-2. Use the PDF button in the message box to upload a clinical PDF containing text and diagrams.
-3. The system will automatically extract the images, chunk the text, and embed everything into the persistent ChromaDB volume.
-4. Ask a question regarding the text or the images, and the Vision LLM will provide a grounded answer.
-
----
-
-## 🛠️ Local Development (Without Docker)
-If you prefer to run the services bare-metal for development:
+**Docker** (backend on `:8000`, frontend on `:3000`):
 
 ```bash
-# 1. Install Python Backend Dependencies
-curl -LsSf https://astral.sh/uv/install.sh | sh
+docker compose up --build
+```
+
+**Local development:**
+
+```bash
 cd backend
-uv venv
-source .venv/bin/activate
-uv pip install -r requirements.txt
-
-# 2. Start the Backend API (FastAPI) — .env stays at the repo root
+uv venv && source .venv/bin/activate
+uv pip install -r requirements.txt            # add -r requirements-evals.txt for the eval tooling
 uvicorn app.main:app --reload --port 8000
 
-# 3. Install and Start the Frontend (React/Vite), from the repo root
-cd frontend
-npm install
-npm run dev
+cd ../frontend
+npm install && npm run dev                     # http://localhost:5173
 ```
 
-## 🧪 Evaluation & Testing
+**Index the books** (PDFs in `backend/data/raw/`; unchanged files are skipped on re-runs):
 
-This project incorporates a robust **Retrieval-Augmented Generation (RAG) Evaluation Pipeline** using **Ragas** to rigorously test the accuracy and factual consistency of the chatbot.
-
-### 1. Synthetic Test Dataset Generation
-To overcome the "ground truth" bottleneck, the system uses the `ragas.testset.generator` to automatically synthesize a test dataset directly from the ingested medical documents in the Vector DB. It extracts medical concepts and employs an LLM to generate diverse question-and-answer pairs, creating a realistic testing environment without manual annotation.
-
-### 2. Ragas Evaluation Metrics
-The pipeline programmatically evaluates the chatbot's answers against the synthetic ground truth using the following metrics:
-*   **Answer Relevancy:** Measures how relevant the generated answer is to the user's prompt (penalizing incomplete or tangential answers).
-*   **Context Precision:** Evaluates if the retriever correctly ranks the most relevant documents at the top.
-*   **Context Recall:** Checks if the retrieved context contains all the necessary information to answer the question.
-*   **Faithfulness (Factual Consistency):** Measures hallucination by ensuring every claim in the generated answer can be directly inferred from the retrieved context. 
-
-To run the evaluation pipeline (from `backend/`):
 ```bash
-# 1. Generate the synthetic test dataset from your ingested documents
-uv run scripts/generate_test_set.py
-
-# 2. Run the evaluation to score the RAG pipeline
-uv run scripts/evaluate_rag.py
+cd backend
+.venv/bin/python -m scripts.ingest_data
+.venv/bin/python -m scripts.ingest_data --status
 ```
 
-## ⚠️ Disclaimer
-This system is an educational portfolio project demonstrating advanced AI architecture. **It is not a medical device and should not be used for actual diagnostic purposes or to replace professional medical advice.**
+## Evaluation
 
-## 📄 License
+```bash
+cd backend
+.venv/bin/python -m evals.retrieval_eval --label my-change      # hit@k, MRR, abstention; ~1 min, no LLM
+.venv/bin/python -m evals.answer_eval --limit 12                 # LLM-judged groundedness (needs OPENAI_API_KEY)
+.venv/bin/python -m scripts.inspect_query "what causes a bedsore?"   # why did it say that?
+.venv/bin/python -m app.rag.safety                               # emergency pattern self-check
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Configuration
 
----
+| Variable | Default | Purpose |
+|---|---|---|
+| `ALLOW_UPLOADS` | `false` | Enables `POST /api/upload`; keep off until there is an admin role |
+| `RATE_LIMIT_CHAT` | `20/minute` | Per-IP limit on `/api/chat/stream` |
+| `MAX_QUESTION_CHARS` | `2000` | Longer questions get a 413 |
+| `CORS_ORIGINS` | localhost dev origins | Comma-separated allowed origins |
+| `LOG_JSON` | `false` | One JSON line per event, for log search |
+| `EMBED_MODEL` / `EMBED_TAG` | MedEmbed-small | Changing the tag builds a new collection behind the alias |
+
+## What is deliberately not built yet
+
+Documented in `docs/RAG_ROADMAP.md` (Phase 5) with the trigger for each: authentication and per-user sessions,
+Postgres, background ingestion, Redis caching, a load test. Until auth exists, sessions are global and the app
+should not be exposed publicly.
+
+## Disclaimer
+
+Medibot is an educational project. It is not a medical device and must not be used for diagnosis or to replace
+professional medical advice.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
