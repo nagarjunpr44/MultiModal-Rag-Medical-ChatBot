@@ -10,6 +10,11 @@ env/
 venv/
 ENV/
 
-# Project specific (runtime state: SQLite, Chroma, PDFs, extracted images, corpus)
+# Project specific (runtime state: SQLite, PDFs, parse cache, figures, user images)
 /backend/data/
 PROJECT_TRACKER.md
+
+# Claude Code: worktrees it creates for isolated jobs are full checkouts (never commit them),
+# and settings.local.json holds per-machine permissions
+.claude/worktrees/
+.claude/settings.local.json
