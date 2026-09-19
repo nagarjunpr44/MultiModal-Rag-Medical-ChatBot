@@ -87,7 +87,7 @@ def run_query(query: str) -> Retrieved:
         return Retrieved(query=query)
 
     # Cross-encoder reads query and chunk together, which ranks far better than embedding distance alone
-    scores = reranker().predict([[query, point.payload["text"]] for point in candidates])
+    scores = reranker().predict([[query, point.payload["text"]] for point in candidates], show_progress_bar=False)
     ranked = sorted(zip(scores, candidates), key=lambda pair: pair[0], reverse=True)
 
     chunks, kept_scores = select([point.payload for _, point in ranked], [score for score, _ in ranked])

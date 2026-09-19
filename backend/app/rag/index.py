@@ -51,7 +51,8 @@ def embed(texts: list[str], is_query: bool = False) -> list[list[float]]:
         return [d.embedding for d in response.data]
 
     # normalized vectors so cosine distance behaves
-    return encoder().encode(prepared, normalize_embeddings=True, batch_size=32).tolist()
+    # no progress bar: it goes to stderr on every query and swamps the request log
+    return encoder().encode(prepared, normalize_embeddings=True, batch_size=32, show_progress_bar=False).tolist()
 
 
 def ensure_collection() -> None:
