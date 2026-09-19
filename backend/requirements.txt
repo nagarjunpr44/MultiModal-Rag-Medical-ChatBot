@@ -1,42 +1,31 @@
-# Backend & API
-fastapi>=0.109.0
-uvicorn[standard]>=0.27.0
-pydantic>=2.5.3
-pydantic-settings>=2.1.0
+# Runtime dependencies for the API image (backend/Dockerfile) and local dev.
+# Pinned to the versions the app was tested with on 2026-09-18. Eval/offline tooling: requirements-evals.txt.
+#
+# CPU-only torch: the PyPI wheel for Linux bundles CUDA (several GB). This index has the same versions
+# built without it; on macOS it serves the normal wheel. uv checks extra indexes before PyPI.
+--extra-index-url https://download.pytorch.org/whl/cpu
 
-# LLM & Orchestration (LangChain)
-langchain>=0.1.10
-langchain-core>=0.1.28
-langchain-groq>=0.0.1
-langchain-community>=0.0.25
+# API
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+python-multipart==0.0.32
+pydantic==2.13.4
+pydantic-settings==2.15.0
+SQLAlchemy==2.0.52
+structlog==26.1.0
+slowapi==0.1.10
 
-# Vector Database & Embeddings
-chromadb>=1.5.9
-qdrant-client>=1.15
-structlog>=25.0
-slowapi>=0.1.9
-open-clip-torch>=2.24.0
-torchvision>=0.17.0
-sentence-transformers>=2.5.0
+# LLM + tracing
+langchain-core==1.6.0
+langchain-groq==1.1.3
+langsmith==0.11.1
 
-# Data Parsing & Utilities
-docling>=2.126.0  # Layout-aware PDF parsing, tables, figures, structure-aware chunking
-Pillow>=10.2.0    # For image handling
-rank_bm25>=0.2.2  # For sparse keyword retrieval
+# Retrieval
+qdrant-client==1.19.1
+sentence-transformers==6.0.0
+torch==2.13.0
 
-# Frontend
-streamlit>=1.31.1
-
-# HTTP client
-httpx>=0.26.0
-requests>=2.31.0
-
-# Database
-SQLAlchemy>=2.0.25
-
-# Evaluation
-ragas>=0.1.7
-pandas>=2.2.0
-datasets>=2.17.0
-openai>=1.14.0
-langchain-openai>=0.1.0
+# Ingestion (Docling parse + chunking; the API imports it only when uploads are enabled)
+docling==2.126.0
+docling-core==2.96.0
+Pillow==12.3.0

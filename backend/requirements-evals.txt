@@ -1,0 +1,6 @@
+# Offline tooling only: evals/, scripts/draft_*.py and the OpenAI embedding provider. Not in the Docker image.
+#   uv pip install -r requirements.txt -r requirements-evals.txt
+langchain-openai==1.6.0
+openai==2.54.0
+langgraph==1.2.11
+pymupdf>=1.24

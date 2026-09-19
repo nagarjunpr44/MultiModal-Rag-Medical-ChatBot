@@ -6,7 +6,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # All runtime state (SQLite, Chroma, PDFs, images, corpus) persists between container restarts
+      # All runtime state (SQLite, PDFs, parse cache, figures, user images) persists between container restarts
       - ./backend/data:/app/data
     env_file:
       - .env
