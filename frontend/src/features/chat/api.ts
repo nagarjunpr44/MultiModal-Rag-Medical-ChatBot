@@ -1,5 +1,38 @@
+import axios from "axios";
 import { API_BASE_URL, apiClient } from "@/lib/api-client";
-import type { ChatSession, Message, StreamEvent } from "./types";
+import type { AppConfig, ChatSession, IndexedDocument, Message, StreamEvent } from "./types";
+
+/** An HTTP failure with the status kept, so the UI can say what actually happened. */
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** Turns any failure into one sentence a user can act on. Never shows a stack trace fragment. */
+export function describeError(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    if (!err.response) return "Couldn't reach the server. Check that the API is running.";
+    err = new ApiError(err.response.status, err.response.data?.detail ?? "");
+  }
+  if (err instanceof ApiError) {
+    switch (err.status) {
+      case 429: return "You're asking faster than the answer budget allows. Wait a minute and try again.";
+      case 413: return "That question is too long. Keep it under 2,000 characters.";
+      case 503: return "The service isn't ready yet. Try again in a moment.";
+      default: return err.message || `The server returned an error (${err.status}).`;
+    }
+  }
+  if (err instanceof TypeError) return "Couldn't reach the server. Check that the API is running.";
+  return "Something went wrong. Please try again.";
+}
+
+export const getConfig = () => apiClient.get<AppConfig>("/config").then((res) => res.data);
+
+export const listDocuments = () =>
+  apiClient.get<IndexedDocument[]>("/documents").then((res) => res.data);
 
 export const listSessions = () =>
   apiClient.get<ChatSession[]>("/sessions").then((res) => res.data);
@@ -16,28 +49,34 @@ export const getSessionMessages = (sessionId: string) =>
 export const uploadDocument = (file: File) => {
   const formData = new FormData();
   formData.append("file", file);
-  return apiClient.post("/upload", formData);
+  return apiClient.post<{ status: string; chunks?: number; pages?: number }>("/upload", formData).then((res) => res.data);
 };
 
 /** Records a thumbs up/down against the LangSmith trace that produced an answer. */
 export const sendFeedback = (runId: string, helpful: boolean) =>
   apiClient.post("/feedback", { run_id: runId, helpful });
 
-/** POSTs a question and yields parsed SSE events as they arrive. */
-export async function* streamChat(body: {
-  query: string;
-  session_id: string;
-  image: string | null;
-}): AsyncGenerator<StreamEvent> {
+/** POSTs a question and yields parsed SSE events as they arrive. Abort the signal to stop reading. */
+export async function* streamChat(
+  body: { query: string; session_id: string; image: string | null },
+  signal?: AbortSignal,
+): AsyncGenerator<StreamEvent> {
   // fetch, not axios: axios can't expose a streaming response body in the browser
   const response = await fetch(`${API_BASE_URL}/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
 
   if (!response.ok) {
-    throw new Error("Backend Error: Received unexpected status code.");
+    let detail = "";
+    try {
+      detail = (await response.json()).detail ?? "";
+    } catch {
+      /* not JSON; the status is enough */
+    }
+    throw new ApiError(response.status, typeof detail === "string" ? detail : "");
   }
 
   const reader = response.body?.getReader();
@@ -60,15 +99,11 @@ export async function* streamChat(body: {
       const trimmedLine = line.trim();
       if (!trimmedLine.startsWith("data:")) continue;
       const data = trimmedLine.slice(5).trim();
-      if (data === "[DONE]") continue;
-      let event: StreamEvent;
       try {
-        event = JSON.parse(data);
+        yield JSON.parse(data) as StreamEvent;
       } catch (e) {
         console.error("Error parsing stream data", e, data);
-        continue;
       }
-      yield event;
     }
   }
 }

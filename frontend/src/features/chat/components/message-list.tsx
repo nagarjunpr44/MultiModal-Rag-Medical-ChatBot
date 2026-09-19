@@ -1,64 +1,107 @@
 import { useEffect, useRef } from "react";
+import { AlertCircle } from "lucide-react";
+import type { ChatStatus } from "../hooks/use-chat";
 import type { Message } from "../types";
 import { MessageBubble } from "./message-bubble";
 
-export function MessageList({ messages, isLoading }: { messages: Message[]; isLoading: boolean }) {
-  const endOfMessagesRef = useRef<HTMLDivElement>(null);
+interface MessageListProps {
+  messages: Message[];
+  status: ChatStatus;
+  notice: string | null;
+  feedbackEnabled: boolean;
+  onSuggest: (question: string) => void;
+  onRetry: () => void;
+}
 
+// Questions the indexed books answer well, so a first click produces a good answer with citations
+const SUGGESTIONS = [
+  "What are the symptoms of anaphylaxis?",
+  "How does blood flow through the chambers of the heart?",
+  "What causes bedsores, and how are they prevented?",
+  "What are the layers of the epidermis?",
+];
+
+export function MessageList({ messages, status, notice, feedbackEnabled, onSuggest, onRetry }: MessageListProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true);
+
+  // Follow the answer as it streams, but only while the reader is already at the bottom.
+  // Scrolling up to re-read an earlier answer must not be fought by every new token.
   useEffect(() => {
-    endOfMessagesRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isLoading]);
+    const el = scrollRef.current;
+    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
+  }, [messages, status]);
 
-  if (messages.length === 0) {
-    return (
-      /* Centered AI Title for empty state */
-      <div className="flex-1 w-full flex flex-col items-center justify-center">
-        <div className="text-center mt-8 animate-in fade-in duration-700 max-w-lg px-8">
-          <div className="w-full border-b-2 border-clinical-ink dark:border-white/20 pb-6 mb-6">
-            <h1 className="text-6xl font-serif text-clinical-ink dark:text-white tracking-tight mb-4">
-              Clinical Intake
-            </h1>
-            <p className="text-base text-clinical-ink/60 dark:text-zinc-400 font-medium">
-              Secure AI Diagnostic Assistant
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
+
+  const isEmpty = messages.length === 0;
+  const last = messages[messages.length - 1];
 
   return (
-    /* Chat Log Area */
-    <div className="flex-1 w-full max-w-4xl mx-auto overflow-y-auto px-4 py-8 flex flex-col gap-6" style={{ scrollbarWidth: 'thin' }}>
-      {messages.map((msg, idx) => (
-        <MessageBubble key={idx} message={msg} />
-      ))}
-      {isLoading && <TypingIndicator />}
-      <div ref={endOfMessagesRef} className="h-12 w-full" />
+    <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+        {notice && (
+          <div role="alert" className="mt-4 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[13px] text-danger">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            {notice}
+          </div>
+        )}
+
+        {isEmpty ? (
+          <EmptyState onSuggest={onSuggest} />
+        ) : (
+          <div className="flex flex-col gap-7 py-8">
+            {messages.map((msg, idx) => (
+              <MessageBubble
+                key={msg.id ?? idx}
+                message={msg}
+                streaming={status === "streaming" && msg === last && msg.role === "assistant"}
+                feedbackEnabled={feedbackEnabled}
+                onRetry={msg === last ? onRetry : undefined}
+              />
+            ))}
+            {status === "thinking" && <Thinking />}
+            <div className="h-6" />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function TypingIndicator() {
+function EmptyState({ onSuggest }: { onSuggest: (q: string) => void }) {
   return (
-    <div className="flex w-full justify-start">
-      <div className="flex gap-4 max-w-[85%] flex-row animate-in fade-in slide-in-from-bottom-2 duration-300">
-        <div className="w-10 h-10 shrink-0">
-          <img src="/doctor_icon.png" alt="Doctor" className="w-full h-full rounded-full object-cover shadow-sm border border-clinical-rule dark:border-white/10" />
-        </div>
-        <div className="p-4 rounded-2xl bg-white border border-clinical-rule text-clinical-ink dark:bg-[#18181b] dark:border-white/10 dark:text-zinc-300 rounded-tl-sm flex items-center h-[52px] shadow-sm dark:shadow-md">
-          <div className="flex items-center gap-3 font-medium">
-            <span className="text-xs uppercase tracking-widest text-clinical-ink/50 dark:text-zinc-500">Diagnosing...</span>
-            {/* CSS EKG/Scanning Waveform imitation */}
-            <div className="flex items-center gap-1">
-              <div className="w-1 h-3 bg-clinical-scrub dark:bg-emerald-400 animate-pulse delay-75"></div>
-              <div className="w-1 h-6 bg-clinical-scrub dark:bg-emerald-400 animate-pulse delay-150"></div>
-              <div className="w-1 h-2 bg-clinical-scrub dark:bg-emerald-400 animate-pulse delay-300"></div>
-              <div className="w-1 h-4 bg-clinical-scrub dark:bg-emerald-400 animate-pulse delay-75"></div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section className="animate-rise pb-10 pt-[10vh] sm:pt-[14vh]">
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {SUGGESTIONS.map((q) => (
+          <li key={q}>
+            <button
+              onClick={() => onSuggest(q)}
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-left text-[14px] leading-snug text-ink-2 transition-colors hover:border-ink-3/60 hover:text-ink active:translate-y-px"
+            >
+              {q}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Shown between sending and the first token: retrieval and reranking take a few hundred milliseconds. */
+function Thinking() {
+  return (
+    // pl-14 = avatar (h-10 w-10) + gap-4, so the dots line up with the answer text column
+    <div className="flex items-center gap-2 pl-14 text-[13px] text-ink-3" aria-live="polite">
+      <span className="flex gap-1" aria-hidden>
+        <i className="h-1.5 w-1.5 rounded-full bg-accent animate-dot" />
+        <i className="h-1.5 w-1.5 rounded-full bg-accent animate-dot [animation-delay:200ms]" />
+        <i className="h-1.5 w-1.5 rounded-full bg-accent animate-dot [animation-delay:400ms]" />
+      </span>
+      Reading the sources
     </div>
   );
 }

@@ -1,75 +1,157 @@
-import { FileText, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import type { ChatSession } from "../types";
+import { bookTitle, cn } from "@/lib/utils";
+import type { ChatSession, IndexedDocument } from "../types";
 
 interface SessionSidebarProps {
   isOpen: boolean;
   onClose: () => void;
   sessions: ChatSession[];
   activeSessionId: string | null;
+  documents: IndexedDocument[];
   onNewChat: () => void;
   onSelect: (sessionId: string) => void;
   onDelete: (sessionId: string) => void;
 }
 
-export function SessionSidebar({ isOpen, onClose, sessions, activeSessionId, onNewChat, onSelect, onDelete }: SessionSidebarProps) {
+/** Buckets sessions the way people remember them: today, yesterday, this week, before that. */
+function groupByDay(sessions: ChatSession[]): [string, ChatSession[]][] {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = 86_400_000;
+  const groups = new Map<string, ChatSession[]>();
+  for (const s of sessions) {
+    // The API stores UTC without a zone marker; append one so the browser converts to local time
+    const t = new Date(s.created_at.endsWith("Z") ? s.created_at : s.created_at + "Z").getTime();
+    const label = t >= startOfToday ? "Today"
+      : t >= startOfToday - day ? "Yesterday"
+      : t >= startOfToday - 6 * day ? "Previous 7 days"
+      : "Older";
+    groups.set(label, [...(groups.get(label) ?? []), s]);
+  }
+  return [...groups.entries()];
+}
+
+export function SessionSidebar({
+  isOpen, onClose, sessions, activeSessionId, documents, onNewChat, onSelect, onDelete,
+}: SessionSidebarProps) {
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
   return (
     <>
-      {/* Sidebar Overlay (Mobile) */}
+      {/* Scrim behind the drawer on small screens */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/20 z-40 md:hidden backdrop-blur-sm"
-          onClick={onClose}
-        />
+        <div className="fixed inset-0 z-30 bg-ink/30 backdrop-blur-[2px] md:hidden" onClick={onClose} aria-hidden />
       )}
 
-      {/* Slide-out Sidebar */}
-      <div
+      <aside
         className={cn(
-          "fixed md:relative top-0 left-0 h-full bg-clinical-paper dark:bg-[#09090b] border-r border-clinical-rule dark:border-white/10 z-50 flex flex-col transition-all duration-300 ease-in-out shrink-0",
-          isOpen ? "w-72 translate-x-0" : "w-0 -translate-x-full md:translate-x-0 md:opacity-0 md:border-transparent md:pointer-events-none"
+          "fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col border-r border-line bg-surface transition-transform duration-200 ease-out md:relative md:z-auto md:transition-[margin]",
+          isOpen ? "translate-x-0 md:ml-0" : "-translate-x-full md:-ml-[280px] md:translate-x-0",
         )}
+        aria-label="Conversations"
       >
-        <div className="p-6 border-b border-clinical-rule dark:border-white/10 min-w-[18rem]">
-          <Button
-            onClick={onNewChat}
-            className="w-full justify-start gap-3 bg-clinical-ink text-white hover:bg-black dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 rounded-xl h-12 text-sm font-medium tracking-wide transition-colors shadow-sm"
-          >
-            <Plus className="w-4 h-4" /> New Consult
+        <div className="flex h-14 items-center justify-between px-4">
+          <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Medibot home">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-ink">
+              <Plus className="h-4 w-4" strokeWidth={3} />
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight">Medibot</span>
+          </a>
+          <Button variant="ghost" size="iconSm" className="md:hidden" onClick={onClose} aria-label="Close conversations">
+            <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-1 min-w-[18rem]" style={{ scrollbarWidth: 'none' }}>
-          <h3 className="text-[10px] font-bold text-clinical-ink/40 dark:text-zinc-600 uppercase tracking-widest mb-4 px-2 mt-2">Patient History</h3>
-          {sessions.map(s => (
-            <div
-              key={s.id}
-              className={cn(
-                "w-full p-3 flex items-center justify-between transition-colors duration-200 border-l-2 group",
-                activeSessionId === s.id
-                  ? "bg-white dark:bg-zinc-900 border-clinical-scrub dark:border-emerald-400 text-clinical-ink dark:text-white font-medium shadow-sm"
-                  : "border-transparent text-clinical-ink/70 hover:bg-white/50 hover:text-clinical-ink dark:text-zinc-400 dark:hover:bg-zinc-900/50 dark:hover:text-zinc-200"
-              )}
-            >
-              <button
-                onClick={() => onSelect(s.id)}
-                className="flex flex-1 items-center gap-3 overflow-hidden text-left"
-              >
-                <FileText className="w-4 h-4 shrink-0 opacity-50" />
-                <span className="truncate text-sm">{s.title}</span>
-              </button>
-              <button
-                onClick={() => onDelete(s.id)}
-                className="opacity-0 group-hover:opacity-100 p-1.5 text-clinical-ink/40 hover:text-clinical-alert dark:text-zinc-500 dark:hover:text-rose-400 transition-all rounded-md hover:bg-clinical-alert/10 dark:hover:bg-rose-400/10"
-                title="Delete Session"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
+        <div className="px-3 pb-2">
+          <Button variant="outline" className="w-full justify-start" onClick={onNewChat}>
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            New conversation
+          </Button>
         </div>
-      </div>
+
+        <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+          {sessions.length === 0 && (
+            <p className="px-2 py-6 text-[13px] leading-relaxed text-ink-3">
+              Your conversations will appear here. Each one keeps its own context for follow-up questions.
+            </p>
+          )}
+          {groupByDay(sessions).map(([label, items]) => (
+            <section key={label} className="mb-4">
+              <h2 className="px-2 pb-1.5 text-[11px] font-medium text-ink-3">{label}</h2>
+              <ul className="flex flex-col gap-px">
+                {items.map((s) => {
+                  const active = s.id === activeSessionId;
+                  const confirming = confirmId === s.id;
+                  return (
+                    <li key={s.id} className="group relative">
+                      {confirming ? (
+                        <div className="flex h-9 items-center justify-between rounded-lg bg-danger-soft px-2.5 text-[13px] text-danger">
+                          <span>Delete this conversation?</span>
+                          <span className="flex gap-1">
+                            <button
+                              className="rounded-md px-2 py-0.5 font-medium hover:bg-danger/10"
+                              onClick={() => { onDelete(s.id); setConfirmId(null); }}
+                            >
+                              Delete
+                            </button>
+                            <button className="rounded-md px-2 py-0.5 hover:bg-danger/10" onClick={() => setConfirmId(null)}>
+                              Keep
+                            </button>
+                          </span>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => onSelect(s.id)}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "flex h-9 w-full items-center rounded-lg px-2.5 pr-9 text-left text-[13.5px] transition-colors",
+                              active ? "bg-surface-2 font-medium text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                            )}
+                          >
+                            <span className="truncate">{s.title}</span>
+                          </button>
+                          <button
+                            onClick={() => setConfirmId(s.id)}
+                            aria-label={`Delete "${s.title}"`}
+                            className={cn(
+                              "absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-3 transition-opacity hover:bg-surface hover:text-danger focus-visible:opacity-100",
+                              active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                            )}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </nav>
+
+        {documents.length > 0 && (
+          <section className="border-t border-line px-4 py-4">
+            <h2 className="flex items-center gap-2 text-[11px] font-medium text-ink-3">
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Answers come from
+            </h2>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {documents.map((d) => (
+                <li key={d.document_key} className="flex items-baseline justify-between gap-3 text-[13px]">
+                  <span className="truncate text-ink-2" title={d.filename}>{bookTitle(d.filename)}</span>
+                  {d.page_count && (
+                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-3">{d.page_count.toLocaleString()} pp</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
     </>
   );
 }

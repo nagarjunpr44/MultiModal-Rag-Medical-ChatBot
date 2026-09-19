@@ -6,12 +6,16 @@ export interface Citation {
 }
 
 export interface Message {
+  id?: string;
   role: "user" | "assistant";
   content: string;
   citations?: Citation[];
+  /** A data URL on a fresh turn, a stored filename on one loaded from history. */
   image?: string;
   /** LangSmith trace id, used to attach feedback to this exact answer. */
   run_id?: string;
+  /** Set when the turn failed; the content is then empty and the UI offers a retry. */
+  error?: string;
 }
 
 export interface ChatSession {
@@ -27,4 +31,16 @@ export interface StreamEvent {
   citations?: Citation[];
   run_id?: string;
   error?: string;
+}
+
+export interface AppConfig {
+  uploads_enabled: boolean;
+  feedback_enabled: boolean;
+}
+
+export interface IndexedDocument {
+  document_key: string;
+  filename: string;
+  page_count: number | null;
+  chunk_count: number | null;
 }

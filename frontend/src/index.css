@@ -2,58 +2,79 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens: one neutral family (cool grey), one accent (a quiet teal), both themes.
+   Values are RGB triples so Tailwind can add opacity (see tailwind.config.js). */
 @layer base {
   :root {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    color-scheme: light;
+    --bg: 246 247 248;
+    --surface: 255 255 255;
+    --surface-2: 239 241 243;
+    --line: 227 230 234;
+    --ink: 23 25 28;
+    --ink-2: 92 99 112;
+    --ink-3: 139 147 161;
+    --accent: 31 122 110;
+    --accent-ink: 255 255 255;
+    --accent-soft: 227 241 238;
+    --danger: 180 35 44;
+    --danger-soft: 251 233 234;
   }
+  .dark {
+    color-scheme: dark;
+    --bg: 14 15 17;
+    --surface: 20 22 24;
+    --surface-2: 28 31 35;
+    --line: 38 42 47;
+    --ink: 232 234 237;
+    --ink-2: 160 166 176;
+    --ink-3: 107 114 128;
+    --accent: 79 179 163;
+    --accent-ink: 14 15 17;
+    --accent-soft: 22 51 48;
+    --danger: 240 113 110;
+    --danger-soft: 58 26 28;
+  }
+
+  html, body, #root { height: 100%; }
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--accent) / 0.25); }
+
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--ink-3) / 0.35) transparent; }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+/* Markdown answers pick up the same tokens, so dark mode needs no second set of prose classes */
+.prose {
+  --tw-prose-body: rgb(var(--ink));
+  --tw-prose-headings: rgb(var(--ink));
+  --tw-prose-lead: rgb(var(--ink-2));
+  --tw-prose-links: rgb(var(--accent));
+  --tw-prose-bold: rgb(var(--ink));
+  --tw-prose-counters: rgb(var(--ink-2));
+  --tw-prose-bullets: rgb(var(--ink-3));
+  --tw-prose-hr: rgb(var(--line));
+  --tw-prose-quotes: rgb(var(--ink-2));
+  --tw-prose-quote-borders: rgb(var(--line));
+  --tw-prose-code: rgb(var(--ink));
+  --tw-prose-pre-code: rgb(var(--ink));
+  --tw-prose-pre-bg: rgb(var(--surface-2));
+  --tw-prose-th-borders: rgb(var(--line));
+  --tw-prose-td-borders: rgb(var(--line));
 }
 
-/* Custom Scrollbar for Chat */
-::-webkit-scrollbar {
-  width: 6px;
+/* Caret at the end of an answer while tokens are still arriving */
+.stream-cursor > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  background: rgb(var(--accent));
+  animation: blink 1s steps(1) infinite;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
