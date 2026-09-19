@@ -43,6 +43,9 @@ def configure() -> None:
     )
     # uvicorn and libraries log through stdlib; send that to the same stream so nothing is lost
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=logging.INFO)
+    # httpx logs every outbound call (Groq, Qdrant, Hugging Face); our own request line already
+    # carries the timing, so those would only bury it
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def new_request_id() -> str:

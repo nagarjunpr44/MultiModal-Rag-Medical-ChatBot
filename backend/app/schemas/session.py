@@ -38,3 +38,13 @@ class SessionResponse(BaseModel):
 
 class SessionCreateRequest(BaseModel):
     title: str = "New Chat"
+
+
+class DocumentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    document_key: str
+    filename: str
+    page_count: int | None = None
+    chunk_count: int | None = None
+    updated_at: datetime

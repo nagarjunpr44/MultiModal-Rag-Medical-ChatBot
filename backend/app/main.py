@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api.routes import chat, sessions, upload
+from app.api.routes import chat, documents, sessions, upload
 from app.core.config import settings
 from app.core.limits import limiter
 from app.core.logging import configure as configure_logging, get_logger, new_request_id
@@ -58,6 +58,7 @@ async def log_requests(request: Request, call_next):
 app.include_router(chat.router, prefix="/api")
 app.include_router(upload.router, prefix="/api")
 app.include_router(sessions.router, prefix="/api")
+app.include_router(documents.router, prefix="/api")
 
 # Serve source PDFs so citations can deep-link to a specific page (#page=N)
 app.mount("/documents", StaticFiles(directory=settings.raw_dir), name="documents")
@@ -69,6 +70,12 @@ app.mount("/figures", StaticFiles(directory=settings.figures_dir), name="figures
 # Images users attached to a question, so reloading a conversation shows them again
 settings.uploads_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=settings.uploads_dir), name="uploads")
+
+
+@app.get("/api/config")
+async def client_config():
+    """What the UI needs to know before it renders: which optional features this deployment turned on."""
+    return {"uploads_enabled": settings.ALLOW_UPLOADS, "feedback_enabled": bool(settings.LANGSMITH_API_KEY)}
 
 
 @app.get("/health")

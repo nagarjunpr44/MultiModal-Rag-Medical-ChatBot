@@ -8,28 +8,22 @@ from langsmith import Client
 
 from app.core.config import settings
 from app.core.limits import limiter
+from app.core.logging import get_logger
 from app.db.database import get_db
 from app.models.chat import ChatMessage
 from app.rag import images
-from app.schemas.chat import ChatRequest, ChatResponse, FeedbackRequest
+from app.schemas.chat import ChatRequest, FeedbackRequest
 from app.services.rag_service import rag_service
 
 router = APIRouter()
+log = get_logger()
 
 # Sync handlers on purpose: retrieval and the LLM call block, so FastAPI runs them in its threadpool
 # instead of stalling the event loop.
+#
+# There is deliberately no non-streaming /chat sibling any more: it had no rate limit, no length cap and
+# no image validation, and nothing called it. One entry point means one set of guards.
 
-@router.post("/chat", response_model=ChatResponse)
-def chat_endpoint(request: ChatRequest):
-    """
-    Receives a medical query, passes it to the LangChain RAG service,
-    and returns the grounded answer.
-    """
-    try:
-        answer, citations = rag_service.get_answer(question=request.query)
-        return ChatResponse(response=answer, citations=citations)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/chat/stream")
 @limiter.limit(settings.RATE_LIMIT_CHAT)
@@ -78,9 +72,10 @@ def chat_stream_endpoint(request: Request, body: ChatRequest, db: Session = Depe
                 else:
                     citations = payload
                     yield f"data: {json.dumps({'citations': citations, 'run_id': run_id})}\n\n"
-        except Exception as exc:
-            # The response is already a 200 by now, so failures have to travel as an event
-            print(f"stream failed: {exc}")
+        except Exception:
+            # The response is already a 200 by now, so failures have to travel as an event.
+            # The traceback goes to the log under this request's id; the user gets a generic line.
+            log.exception("stream_failed", session_id=body.session_id)
             yield f"data: {json.dumps({'error': 'Generation failed. Please try again.'})}\n\n"
             return  # leave the turn unsaved rather than storing half an answer
 
@@ -104,6 +99,7 @@ def feedback_endpoint(request: FeedbackRequest):
     try:
         Client().create_feedback(run_id=request.run_id, key="user_rating",
                                  score=1 if request.helpful else 0, comment=request.comment)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Could not record feedback: {exc}")
+    except Exception:
+        log.exception("feedback_failed", run_id=request.run_id)
+        raise HTTPException(status_code=502, detail="Could not record feedback.")
     return {"status": "recorded"}
