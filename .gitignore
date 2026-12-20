@@ -24,3 +24,6 @@ PROJECT_TRACKER.md
 
 # Archify's automated screenshots/report: regenerated on every check, and they embed local paths
 docs/diagrams/*.visual-check.*
+
+# Claude Code project instructions: kept local
+CLAUDE.md
