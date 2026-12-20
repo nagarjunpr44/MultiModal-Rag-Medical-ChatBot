@@ -18,3 +18,9 @@ PROJECT_TRACKER.md
 # and settings.local.json holds per-machine permissions
 .claude/worktrees/
 .claude/settings.local.json
+
+# macOS folder metadata
+.DS_Store
+
+# Archify's automated screenshots/report: regenerated on every check, and they embed local paths
+docs/diagrams/*.visual-check.*

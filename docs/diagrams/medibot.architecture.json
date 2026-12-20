@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Medibot Architecture",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1360,
+      640
+    ],
+    "views": [
+      {
+        "id": "startup",
+        "label": "Step 1: startup",
+        "focus": [
+          "spa",
+          "api",
+          "sqlite"
+        ],
+        "note": "FastAPI loads .env, creates SQLite tables; the SPA fetches sessions and config."
+      },
+      {
+        "id": "ingestion",
+        "label": "Step 2: ingestion",
+        "focus": [
+          "files",
+          "ingest",
+          "qdrant"
+        ],
+        "note": "Offline: PDFs are parsed, chunked, embedded and upserted into Qdrant."
+      },
+      {
+        "id": "question",
+        "label": "Steps 3-8: a question",
+        "focus": [
+          "user",
+          "spa",
+          "api",
+          "safety",
+          "retrieve",
+          "qdrant",
+          "generate",
+          "groq"
+        ],
+        "note": "Safety check, hybrid search + rerank, grounded generation, streamed back."
+      }
+    ],
+    "repository": {
+      "url": "https://github.com/nagarjunpr44/MultiModal-Rag-Medical-ChatBot",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "f19f0bf68b78097a912dee9162f0c632e643c096"
+    }
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "browser",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "Vite :5173",
+      "pos": [
+        230,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/features/chat/hooks/use-chat.ts"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": ":8000 routes",
+      "pos": [
+        420,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "tag": "20/min per IP",
+      "sources": [
+        {
+          "path": "backend/app/main.py"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "type": "security",
+      "label": "Safety",
+      "sublabel": "emergency regex",
+      "pos": [
+        610,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/rag/safety.py"
+        }
+      ]
+    },
+    {
+      "id": "retrieve",
+      "type": "backend",
+      "label": "Retrieve",
+      "sublabel": "MedEmbed + rerank",
+      "pos": [
+        800,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/rag/retrieve.py"
+        }
+      ]
+    },
+    {
+      "id": "generate",
+      "type": "backend",
+      "label": "Generate",
+      "sublabel": "[n] citations",
+      "pos": [
+        990,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/rag/generate.py"
+        }
+      ]
+    },
+    {
+      "id": "groq",
+      "type": "external",
+      "label": "Groq LLM",
+      "sublabel": "qwen3.8-27b",
+      "pos": [
+        1180,
+        300
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/rag/llm.py"
+        }
+      ]
+    },
+    {
+      "id": "qdrant",
+      "type": "database",
+      "label": "Qdrant Cloud",
+      "sublabel": "dense + BM25",
+      "pos": [
+        800,
+        110
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/rag/index.py"
+        }
+      ]
+    },
+    {
+      "id": "ingest",
+      "type": "backend",
+      "label": "Ingest",
+      "sublabel": "Docling chunks",
+      "pos": [
+        610,
+        110
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/rag/ingest.py"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "label": "data/raw",
+      "sublabel": "source PDFs",
+      "pos": [
+        420,
+        110
+      ],
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite",
+      "sublabel": "medibot.db",
+      "pos": [
+        420,
+        490
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "backend/app/db/database.py"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ask",
+      "from": "user",
+      "to": "spa",
+      "label": "ask",
+      "variant": "emphasis"
+    },
+    {
+      "id": "stream",
+      "from": "spa",
+      "to": "api",
+      "label": "SSE",
+      "variant": "emphasis"
+    },
+    {
+      "id": "check",
+      "from": "api",
+      "to": "safety",
+      "variant": "emphasis"
+    },
+    {
+      "id": "safe",
+      "from": "safety",
+      "to": "retrieve",
+      "label": "safe",
+      "variant": "emphasis"
+    },
+    {
+      "id": "topk",
+      "from": "retrieve",
+      "to": "generate",
+      "label": "top 5",
+      "variant": "emphasis"
+    },
+    {
+      "id": "prompt",
+      "from": "generate",
+      "to": "groq",
+      "label": "prompt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "search",
+      "from": "retrieve",
+      "to": "qdrant",
+      "label": "hybrid RRF",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "pdfs",
+      "from": "files",
+      "to": "ingest",
+      "label": "parse",
+      "variant": "dashed"
+    },
+    {
+      "id": "upsert",
+      "from": "ingest",
+      "to": "qdrant",
+      "label": "upsert",
+      "variant": "dashed"
+    },
+    {
+      "id": "persist",
+      "from": "api",
+      "to": "sqlite",
+      "label": "messages",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        485,
+        427
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Offline",
+      "items": [
+        "scripts.ingest_data: PDF \u2192 chunks \u2192 vectors",
+        "Skips unchanged files via registry"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Per question",
+      "items": [
+        "Safety \u2192 hybrid search \u2192 rerank \u2192 gate",
+        "Nothing relevant \u2192 refusal, no LLM call",
+        "Tokens stream back as SSE"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Lazy loaded",
+      "items": [
+        "Embedder, reranker, Qdrant, Groq",
+        "Built on first question, not at startup"
+      ]
+    }
+  ]
+}
